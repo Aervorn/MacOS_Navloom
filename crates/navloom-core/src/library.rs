@@ -12,6 +12,7 @@ use crate::browsers::{Browser, KNOWN};
 use crate::sync::{self, SyncStatus};
 use crate::transfer::is_transferable;
 use crate::backups::{self, Backup, Category};
+use crate::echo::{self, Match, MergePlan, MirrorPlan, UrlOptions};
 use crate::icons::Icon;
 use crate::write::{self, Removal};
 use crate::{favicons, profiles, tabs};
@@ -184,6 +185,43 @@ pub fn add_icons(id: &str, icons: &[(String, Icon)]) -> Result<usize, String> {
     let (browser, directory) = locate(id)?;
     check_writable(&status(browser, &directory)?, false)?;
     write::add_icons(&directory, id, icons, &backups::directory()?)
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Comparison {
+    pub source_count: usize,
+    /// Favoris non web de la source, jamais copiés.
+    pub ignored: usize,
+    pub merge: MergePlan,
+    pub mirror: MirrorPlan,
+    pub target_sync: SyncStatus,
+}
+
+/// Compare deux profils sans rien modifier : les navigateurs peuvent rester ouverts.
+pub fn compare(source_id: &str, target_id: &str, mode: Match, options: UrlOptions) -> Result<Comparison, String> {
+    if source_id == target_id {
+        return Err("sameProfile".into());
+    }
+    // Seul le fichier local compte : les favoris du compte Google ne sont pas gérés.
+    let snapshot = |directory: &Path| {
+        let data = fs::read(directory.join("Bookmarks")).map_err(|e| match e.kind() {
+            ErrorKind::NotFound => "noLocal".to_string(),
+            _ => format!("io: {e}"),
+        })?;
+        echo::parse(&data)
+    };
+    let source = snapshot(&locate(source_id)?.1)?;
+    let (browser, directory) = locate(target_id)?;
+    let target = snapshot(&directory)?;
+    Ok(Comparison {
+        source_count: source.bookmarks.len(),
+        ignored: source.ignored,
+        merge: echo::merge_plan(&source, &target, mode, options),
+        mirror: echo::mirror_plan(&source, &target),
+        target_sync: fs::read(directory.join("Preferences"))
+            .map_or(SyncStatus::Unknown, |p| sync::detect(browser.id, &p)),
+    })
 }
 
 pub fn restore(id: &str, backup_id: &str) -> Result<(), String> {

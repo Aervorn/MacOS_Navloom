@@ -186,5 +186,36 @@ export function searchIcons(profileId: string, progress: (p: LinkProgress) => vo
 
 export const cancelIcons = () => invoke<void>("icons_cancel");
 export const writeIcons = (profileId: string) => invoke<number>("icons_write", { profileId });
+export interface EchoItem {
+  root: string;
+  path: string[];
+  name: string;
+  url: string;
+}
+
+export interface UrlOptions {
+  ignoreScheme: boolean;
+  ignoreWww: boolean;
+  ignoreQuery: boolean;
+}
+
+export interface Comparison {
+  sourceCount: number;
+  ignored: number;
+  merge: { toAdd: EchoItem[]; alreadyPresent: number; sourceDuplicates: number; newFolders: number };
+  mirror: {
+    toAdd: EchoItem[];
+    toRemove: EchoItem[];
+    nonWebToRemove: number;
+    unchanged: number;
+    foldersToAdd: number;
+    foldersToRemove: number;
+    identical: boolean;
+  };
+  targetSync: WriteStatus["sync"];
+}
+
+export const compareProfiles = (sourceId: string, targetId: string, mode: "anywhere" | "sameFolder", options: UrlOptions) =>
+  invoke<Comparison>("echo_compare", { sourceId, targetId, mode, options });
 export const openDiskAccessSettings = () => invoke<void>("open_disk_access_settings");
 export const relaunch = () => invoke<void>("relaunch");

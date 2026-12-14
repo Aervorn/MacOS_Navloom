@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Archive, Copy, ImageOff, Library, Link2Off, Moon, Radio, Settings, Ship, Sun, Wrench } from "lucide-react";
+import { EchoView } from "./features/echo/EchoView";
 import { BackupsView } from "./features/backups/BackupsView";
 import { FerryView } from "./features/ferry/FerryView";
 import { LibraryView, type Counts, type Filter } from "./features/library/LibraryView";
@@ -55,7 +56,7 @@ export default function App() {
   const { t } = useTranslation();
   const [tabCount, setTabCount] = useState<number | null>(null);
   const [counts, setCounts] = useState<Counts | null>(null);
-  const [view, setView] = useState<Filter | "ferry" | "backups">("all");
+  const [view, setView] = useState<Filter | "echo" | "ferry" | "backups">("all");
   const [revision, setRevision] = useState(0);
   // Le dernier filtre reste affiché sous Ferry : revenir aux favoris ne les relit pas.
   const [filter, setFilter] = useState<Filter>("all");
@@ -95,7 +96,7 @@ export default function App() {
         {bookmarkNav("duplicates", Copy)}
         {bookmarkNav("dead", Link2Off)}
         <div className="label">{t("nav.between")}</div>
-        <Soon icon={Radio} label="Echo" />
+        <Nav icon={Radio} color="#f59e0b" label="Echo" selected={view === "echo"} onClick={() => setView("echo")} />
         <Nav icon={Ship} color="#818cf8" label="Ferry" count={tabCount} selected={view === "ferry"} onClick={() => setView("ferry")} />
         <div className="spacer" />
         <Nav icon={Archive} label={t("nav.backups")} selected={view === "backups"} onClick={() => setView("backups")} />
@@ -110,12 +111,13 @@ export default function App() {
       </nav>
 
       {/* Les deux écrans restent montés : on retrouve ses cases cochées en revenant. */}
-      <div className="view" hidden={view === "ferry" || view === "backups"}>
+      <div className="view" hidden={view === "echo" || view === "ferry" || view === "backups"}>
         <LibraryView filter={filter} onFilter={showFilter} onCounts={setCounts} headerExtra={themeButton} revision={revision} />
       </div>
       <div className="view" hidden={view !== "ferry"}>
         <FerryView onCount={setTabCount} headerExtra={themeButton} />
       </div>
+      {view === "echo" && <EchoView headerExtra={themeButton} />}
       {view === "backups" && <BackupsView headerExtra={themeButton} onRestored={() => setRevision((n) => n + 1)} />}
     </div>
   );
