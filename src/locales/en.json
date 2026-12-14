@@ -147,13 +147,15 @@
     "invalid": "invalid URL",
     "redirectHost": "redirected to {{value}}",
     "redirectHome": "redirected to the home page",
-    "redirectLoop": "too many redirects"
+    "redirectLoop": "too many redirects",
+    "noIcon": "no icon declared",
+    "unreadableIcon": "icon declared but unreadable or unreachable"
   },
   "write": {
     "running": "Quit the browser first: it would overwrite the change.",
     "sync": "Bookmark sync is on: the browser would undo this change. Turn it off first.",
     "empty": "Nothing is selected.",
-    "format": "The Bookmarks file doesn't have the expected format: nothing was changed.",
+    "format": "The browser's file doesn't have the expected format: nothing was changed.",
     "lastCopy": "At least one copy of each address must be kept: nothing was changed.",
     "changed": "The bookmarks changed since they were read. Refresh and try again: nothing was changed.",
     "verification": "Checking the result failed: nothing was changed.",
@@ -177,10 +179,10 @@
     "chip": "To delete",
     "add": "Add to basket",
     "remove": "Remove from basket",
-    "addExtra_one": "Add {{count}} extra copy",
-    "addExtra_other": "Add {{count}} extra copies",
     "addDead_one": "Add {{count}} dead link",
-    "addDead_other": "Add {{count}} dead links"
+    "addDead_other": "Add {{count}} dead links",
+    "addExtra": "Keep one of each",
+    "addExtraHint": "Puts the other copies in the basket, without deleting anything"
   },
   "backups": {
     "empty": "No backup for this profile yet.",
@@ -200,5 +202,32 @@
     "confirm_bookmarks": "The bookmarks will go back to what they were on {{date}}. Changes made since then are lost.",
     "confirm_favicons": "The icons will go back to what they were on {{date}}.",
     "confirmSafety": "The current file is backed up first."
+  },
+  "icons": {
+    "intro": "Look for the missing icons on each site. Nothing is written yet.",
+    "start": "Find icons",
+    "again": "Search again",
+    "searching": "Searching… {{done}}/{{total}}",
+    "found": "Icons found",
+    "none": "Sites without an icon",
+    "failed": "Failures",
+    "foundCount_one": "{{count}} icon found",
+    "foundCount_other": "{{count}} icons found",
+    "noneCount_one": "{{count}} without an icon",
+    "noneCount_other": "{{count}} without an icon",
+    "failedCount_one": "{{count}} failure",
+    "failedCount_other": "{{count}} failures",
+    "write": "Write the icons",
+    "confirmTitle_one": "Write {{count}} icon?",
+    "confirmTitle_other": "Write {{count}} icons?",
+    "backup": "The Favicons file is backed up first. You can restore it from Backups.",
+    "done_one": "{{count}} bookmark got its icon. A backup was made first.",
+    "done_other": "{{count}} bookmarks got their icon. A backup was made first.",
+    "chip_found": "Icon found",
+    "chip_none": "No icon on the site",
+    "chip_failed": "Failed",
+    "ready": "Icon found, ready to be written",
+    "reportTitle": "Navloom · Icon search report",
+    "file": "icons-report.txt"
   }
 }

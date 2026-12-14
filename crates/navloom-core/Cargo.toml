@@ -7,6 +7,9 @@ license.workspace = true
 authors.workspace = true
 
 [dependencies]
+image = { version = "0.25", default-features = false, features = ["png", "ico", "jpeg", "gif", "webp", "bmp"] }
+regex = "1"
+resvg = { version = "0.45", default-features = false }
 chrono = { version = "0.4.38", default-features = false, features = ["clock", "std"] }
 base64 = "0.23.1"
 native-tls = "0.2.18"

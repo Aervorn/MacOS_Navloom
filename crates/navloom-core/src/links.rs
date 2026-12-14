@@ -93,7 +93,7 @@ pub fn verdict(status: u16, original: &Url, last: &Url) -> Verdict {
     }
 }
 
-fn classify(error: &reqwest::Error, url: &Url) -> Verdict {
+pub(crate) fn classify(error: &reqwest::Error, url: &Url) -> Verdict {
     if error.is_timeout() {
         return Verdict::Uncertain(reason("timeout"), true);
     }

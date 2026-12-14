@@ -9,11 +9,13 @@ use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
+use rusqlite::Connection;
 use serde::Deserialize;
 use serde_json::Value;
 
 use crate::backups::{self, Category};
 use crate::bookmarks;
+use crate::icons::{Icon, Origin};
 
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -135,6 +137,73 @@ pub fn remove(profile: &Path, profile_id: &str, removals: &[Removal], backup_dir
     let backup = backups::create(&file, backup_directory, profile_id, Category::Bookmarks, Some(tool_for(removals)), false)?;
     replace(&file, &output)?;
     Ok(backup)
+}
+
+/// Microsecondes depuis le 1er janvier 1601, le format de date de Chromium.
+fn chromium_now() -> i64 {
+    chrono::Utc::now().timestamp_micros() + 11_644_473_600_000_000
+}
+
+/// Ajoute les icônes aux pages qui n'en ont pas, en une seule transaction après sauvegarde.
+/// Retourne le nombre de pages servies. L'appelant a vérifié que le navigateur est fermé.
+pub fn add_icons(
+    profile: &Path,
+    profile_id: &str,
+    icons: &[(String, Icon)],
+    backup_directory: &Path,
+) -> Result<usize, Code> {
+    if icons.is_empty() {
+        return Err("empty".into());
+    }
+    let file = profile.join("Favicons");
+    if !file.exists() {
+        return Err("format".into());
+    }
+    backups::create(&file, backup_directory, profile_id, Category::Favicons, Some("faviconsync"), false)?;
+
+    let failed = |e: rusqlite::Error| format!("io: {e}");
+    let mut database = Connection::open(&file).map_err(failed)?;
+    let transaction = database.transaction().map_err(failed)?;
+    // Une icône par site : www.x.fr et x.fr la partagent, deux services locaux jamais.
+    let mut known: HashMap<String, i64> = HashMap::new();
+    let mut added = 0;
+    let now = chromium_now();
+    for (page, icon) in icons {
+        let Some(origin) = Origin::from(page) else { continue };
+        let mapped: bool = transaction
+            .query_row("SELECT EXISTS(SELECT 1 FROM icon_mapping WHERE page_url = ?1)", [page], |r| r.get(0))
+            .map_err(failed)?;
+        if mapped {
+            continue;
+        }
+        let source = origin.icon_source();
+        let id = match known.get(&source) {
+            Some(id) => *id,
+            None => {
+                transaction
+                    .execute("INSERT INTO favicons (url, icon_type) VALUES (?1, 1)", [&source])
+                    .map_err(failed)?;
+                let id = transaction.last_insert_rowid();
+                for (size, png) in [(16, &icon.png16), (32, &icon.png32)] {
+                    transaction
+                        .execute(
+                            "INSERT INTO favicon_bitmaps (icon_id, image_data, width, height, last_updated) \
+                             VALUES (?1, ?2, ?3, ?3, ?4)",
+                            rusqlite::params![id, png, size, now],
+                        )
+                        .map_err(failed)?;
+                }
+                known.insert(source, id);
+                id
+            }
+        };
+        transaction
+            .execute("INSERT INTO icon_mapping (page_url, icon_id, page_url_type) VALUES (?1, ?2, 0)", rusqlite::params![page, id])
+            .map_err(failed)?;
+        added += 1;
+    }
+    transaction.commit().map_err(failed)?;
+    Ok(added)
 }
 
 /// Remet une sauvegarde à la place du fichier du profil, après avoir sauvegardé l'état actuel.

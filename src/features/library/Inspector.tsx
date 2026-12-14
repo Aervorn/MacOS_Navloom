@@ -78,6 +78,9 @@ export function Inspector({ row, copies, browserId, icon, inBasket, onBasket, on
           </li>
         )}
         {row.hasIcon === false && <li className="warning">{t("library.missingIcon")}</li>}
+        {row.search && (
+          <li>{row.search.status === "found" ? t("icons.ready") : reasonText(row.search, t)}</li>
+        )}
         {row.copies > 1 && <li className="warning">{t("library.copies", { count: row.copies })}</li>}
         {row.source === "account" && <li>{t("library.accountReadOnly")}</li>}
         {!row.finding && row.hasIcon !== false && row.copies === 1 && row.source === "local" && <li>{t("library.nothing")}</li>}

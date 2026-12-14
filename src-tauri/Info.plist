@@ -7,7 +7,7 @@
 	<string>Navloom accesses the open tabs of your browsers to display them and transfer them with Ferry.</string>
 	<!-- Liens qui pointent vers des appareils du réseau local (box, NAS…). -->
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Navloom checks the bookmarks that point to devices on your local network (router, NAS…), to make sure they still respond.</string>
+	<string>Navloom checks the bookmarks that point to devices on your local network (router, NAS…), to fetch their icons and check that they still respond.</string>
 	<!-- Clé publique Sparkle de la version Swift : sans elle, la 0.2.0 refuserait de se mettre à jour. -->
 	<key>SUPublicEDKey</key>
 	<string>eZCHe74IeZ8DBTAY+tVftTLA2+kKJT3xD5e/QmhV2sE=</string>

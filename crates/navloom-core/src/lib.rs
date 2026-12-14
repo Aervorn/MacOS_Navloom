@@ -4,6 +4,7 @@ pub mod backups;
 pub mod bookmarks;
 pub mod browsers;
 pub mod favicons;
+pub mod icons;
 pub mod library;
 pub mod links;
 pub mod merge;

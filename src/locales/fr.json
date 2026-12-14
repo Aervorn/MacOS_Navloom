@@ -147,13 +147,15 @@
     "invalid": "URL invalide",
     "redirectHost": "redirigé vers {{value}}",
     "redirectHome": "redirigé vers la page d'accueil",
-    "redirectLoop": "trop de redirections"
+    "redirectLoop": "trop de redirections",
+    "noIcon": "aucune icône déclarée",
+    "unreadableIcon": "icône déclarée mais illisible ou inaccessible"
   },
   "write": {
     "running": "Quitte d'abord le navigateur : il écraserait la modification.",
     "sync": "La synchro des favoris est active : le navigateur annulerait la modification. Désactive-la d'abord.",
     "empty": "Rien n'est sélectionné.",
-    "format": "Le fichier des favoris n'a pas le format attendu : rien n'a été modifié.",
+    "format": "Le fichier du navigateur n'a pas le format attendu : rien n'a été modifié.",
     "lastCopy": "Au moins une copie de chaque adresse doit rester : rien n'a été modifié.",
     "changed": "Les favoris ont changé depuis leur lecture. Actualise et recommence : rien n'a été modifié.",
     "verification": "La vérification du résultat a échoué : rien n'a été modifié.",
@@ -177,10 +179,10 @@
     "chip": "À supprimer",
     "add": "Ajouter au panier",
     "remove": "Retirer du panier",
-    "addExtra_one": "Ajouter {{count}} copie en trop",
-    "addExtra_other": "Ajouter {{count}} copies en trop",
     "addDead_one": "Ajouter {{count}} lien mort",
-    "addDead_other": "Ajouter {{count}} liens morts"
+    "addDead_other": "Ajouter {{count}} liens morts",
+    "addExtra": "Garder 1 exemplaire de chaque",
+    "addExtraHint": "Met les autres copies dans le panier, sans rien supprimer"
   },
   "backups": {
     "empty": "Aucune sauvegarde pour ce profil.",
@@ -200,5 +202,32 @@
     "confirm_bookmarks": "Les favoris reviendront à leur état du {{date}}. Les changements faits depuis seront perdus.",
     "confirm_favicons": "Les icônes reviendront à leur état du {{date}}.",
     "confirmSafety": "Le fichier actuel est d'abord sauvegardé."
+  },
+  "icons": {
+    "intro": "Cherche les icônes manquantes sur chaque site. Rien n'est encore écrit.",
+    "start": "Chercher les icônes",
+    "again": "Relancer",
+    "searching": "Recherche… {{done}}/{{total}}",
+    "found": "Icônes trouvées",
+    "none": "Sites sans icône",
+    "failed": "Échecs",
+    "foundCount_one": "{{count}} icône trouvée",
+    "foundCount_other": "{{count}} icônes trouvées",
+    "noneCount_one": "{{count}} sans icône",
+    "noneCount_other": "{{count}} sans icône",
+    "failedCount_one": "{{count}} échec",
+    "failedCount_other": "{{count}} échecs",
+    "write": "Écrire les icônes",
+    "confirmTitle_one": "Écrire {{count}} icône ?",
+    "confirmTitle_other": "Écrire {{count}} icônes ?",
+    "backup": "Le fichier des icônes est d'abord sauvegardé. Tu peux le restaurer depuis Sauvegardes.",
+    "done_one": "{{count}} favori a retrouvé son icône. Une sauvegarde a été faite avant.",
+    "done_other": "{{count}} favoris ont retrouvé leur icône. Une sauvegarde a été faite avant.",
+    "chip_found": "Icône trouvée",
+    "chip_none": "Site sans icône",
+    "chip_failed": "Échec",
+    "ready": "Icône trouvée, prête à être écrite",
+    "reportTitle": "Navloom · Rapport de recherche des icônes",
+    "file": "rapport-icones.txt"
   }
 }

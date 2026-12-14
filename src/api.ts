@@ -170,5 +170,21 @@ export const removeBookmarks = (profileId: string, removals: Removal[]) =>
 export const listBackups = (profileId: string) => invoke<Backup[]>("backups_list", { profileId });
 export const restoreBackup = (profileId: string, backupId: string) => invoke<void>("backup_restore", { profileId, backupId });
 export const revealBackup = (profileId: string, backupId: string) => invoke<void>("backup_reveal", { profileId, backupId });
+export interface IconResult {
+  url: string;
+  status: "found" | "none" | "failed";
+  preview: string | null;
+  reason: Reason | null;
+}
+
+/** `null` : la recherche a été arrêtée. */
+export function searchIcons(profileId: string, progress: (p: LinkProgress) => void) {
+  const onProgress = new Channel<LinkProgress>();
+  onProgress.onmessage = progress;
+  return invoke<IconResult[] | null>("icons_search", { profileId, onProgress });
+}
+
+export const cancelIcons = () => invoke<void>("icons_cancel");
+export const writeIcons = (profileId: string) => invoke<number>("icons_write", { profileId });
 export const openDiskAccessSettings = () => invoke<void>("open_disk_access_settings");
 export const relaunch = () => invoke<void>("relaunch");

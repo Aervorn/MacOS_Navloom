@@ -93,12 +93,17 @@ pub fn load_from(databases: &[PathBuf], urls: &[String]) -> HashMap<String, Vec<
     found
 }
 
+/// Une image PNG prête à afficher.
+pub fn data_url(png: &[u8]) -> String {
+    format!("data:image/png;base64,{}", STANDARD.encode(png))
+}
+
 /// Pour chaque URL dont le navigateur a une icône : une image prête à afficher (`data:`).
 pub fn load(browser_id: &str, urls: &[String]) -> HashMap<String, String> {
     let Some(browser) = KNOWN.iter().find(|b| b.id == browser_id) else { return HashMap::new() };
     let databases: Vec<PathBuf> = profiles::all(browser).iter().map(|p| p.directory.join("Favicons")).collect();
     load_from(&databases, urls)
         .into_iter()
-        .map(|(url, png)| (url, format!("data:image/png;base64,{}", STANDARD.encode(png))))
+        .map(|(url, png)| (url, data_url(&png)))
         .collect()
 }

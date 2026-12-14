@@ -2,12 +2,14 @@
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use navloom_core::browsers::KNOWN;
 use navloom_core::favicons;
 use navloom_core::library::{self, CountedBackup, Library, Sources, WriteStatus};
 use navloom_core::links::{self, Progress, Report};
+use navloom_core::icons::{self, Icon, Outcome};
+use navloom_core::links::Reason;
 use navloom_core::write::Removal;
 use navloom_core::tabs::{self, BrowserTabs};
 use navloom_core::transfer::{self, Plan, Request, Summary};
@@ -126,6 +128,78 @@ async fn backup_reveal(profile_id: String, backup_id: String) -> Result<(), Stri
     .await
 }
 
+/// Les icônes trouvées restent ici jusqu'à l'écriture : l'interface n'en reçoit que l'aperçu.
+#[derive(Default)]
+struct IconSearch {
+    cancel: Arc<AtomicBool>,
+    found: Mutex<(String, HashMap<String, Icon>)>,
+}
+
+#[derive(serde::Serialize)]
+struct IconResult {
+    url: String,
+    /// « found », « none » ou « failed ».
+    status: &'static str,
+    preview: Option<String>,
+    reason: Option<Reason>,
+}
+
+/// Cherche les icônes manquantes d'un profil. `None` : arrêté en route.
+#[tauri::command]
+async fn icons_search(
+    state: State<'_, IconSearch>,
+    profile_id: String,
+    on_progress: Channel<Progress>,
+) -> Result<Option<Vec<IconResult>>, String> {
+    let cancel = state.cancel.clone();
+    cancel.store(false, Ordering::Relaxed);
+    let id = profile_id.clone();
+    let urls = background(move || library::missing_icon_urls(&id)).await?;
+    let outcomes = icons::search_all(urls, &cancel, |progress| {
+        let _ = on_progress.send(progress);
+    })
+    .await?;
+    if cancel.load(Ordering::Relaxed) {
+        return Ok(None);
+    }
+    let mut found = HashMap::new();
+    let results = outcomes
+        .into_iter()
+        .map(|(url, outcome)| {
+            let (status, preview, reason) = match outcome {
+                Outcome::Found(icon) => {
+                    let preview = favicons::data_url(&icon.png32);
+                    found.insert(url.clone(), icon);
+                    ("found", Some(preview), None)
+                }
+                Outcome::None(reason) => ("none", None, Some(reason)),
+                Outcome::Failed(reason, _) => ("failed", None, Some(reason)),
+            };
+            IconResult { url, status, preview, reason }
+        })
+        .collect();
+    *state.found.lock().map_err(|e| e.to_string())? = (profile_id, found);
+    Ok(Some(results))
+}
+
+#[tauri::command]
+fn icons_cancel(state: State<'_, IconSearch>) {
+    state.cancel.store(true, Ordering::Relaxed);
+}
+
+/// Écrit les icônes trouvées (sauvegarde d'abord) ; retourne le nombre de pages servies.
+#[tauri::command]
+async fn icons_write(state: State<'_, IconSearch>, profile_id: String) -> Result<usize, String> {
+    let icons: Vec<(String, Icon)> = {
+        let found = state.found.lock().map_err(|e| e.to_string())?;
+        if found.0 != profile_id {
+            return Err("changed".into());
+        }
+        found.1.iter().map(|(url, icon)| (url.clone(), icon.clone())).collect()
+    };
+    background(move || library::add_icons(&profile_id, &icons)).await
+}
+
 /// Demande d'arrêt de la vérification en cours.
 #[derive(Default)]
 struct LinkCancel(Arc<AtomicBool>);
@@ -180,6 +254,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(LinkCancel::default())
+        .manage(IconSearch::default())
         .invoke_handler(tauri::generate_handler![
             ferry_read,
             ferry_targets,
@@ -199,7 +274,10 @@ pub fn run() {
             bookmarks_remove,
             backups_list,
             backup_restore,
-            backup_reveal
+            backup_reveal,
+            icons_search,
+            icons_cancel,
+            icons_write
         ])
         .run(tauri::generate_context!())
         .expect("erreur au démarrage de Navloom");

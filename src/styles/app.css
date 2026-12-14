@@ -210,3 +210,4 @@ button.nav.selected { background: var(--selected); }
 .backup { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--separator); }
 .actions { flex-wrap: wrap; }
 .backup .row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.chip.found { color: #16a34a; }

@@ -12,6 +12,7 @@ use crate::browsers::{Browser, KNOWN};
 use crate::sync::{self, SyncStatus};
 use crate::transfer::is_transferable;
 use crate::backups::{self, Backup, Category};
+use crate::icons::Icon;
 use crate::write::{self, Removal};
 use crate::{favicons, profiles, tabs};
 
@@ -171,6 +172,18 @@ pub fn remove(id: &str, removals: &[Removal]) -> Result<String, String> {
     check_writable(&status(browser, &directory)?, true)?;
     let backup = write::remove(&directory, id, removals, &backups::directory()?)?;
     Ok(backup.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default())
+}
+
+/// Les pages web du profil qui n'ont pas d'icône.
+pub fn missing_icon_urls(id: &str) -> Result<Vec<String>, String> {
+    let library = read(id)?;
+    Ok(library.entries.into_iter().filter(|e| e.has_icon == Some(false)).map(|e| e.url).collect())
+}
+
+pub fn add_icons(id: &str, icons: &[(String, Icon)]) -> Result<usize, String> {
+    let (browser, directory) = locate(id)?;
+    check_writable(&status(browser, &directory)?, false)?;
+    write::add_icons(&directory, id, icons, &backups::directory()?)
 }
 
 pub fn restore(id: &str, backup_id: &str) -> Result<(), String> {

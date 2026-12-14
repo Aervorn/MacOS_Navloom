@@ -1,9 +1,9 @@
 import type { TFunction } from "i18next";
-import type { Finding } from "../../api";
+import type { Finding, IconResult, Reason } from "../../api";
 import type { Row } from "./LibraryView";
 
-export const reasonText = (finding: Finding, t: TFunction) =>
-  t(`reason.${finding.reason.code}`, { value: finding.reason.value ?? "" });
+export const reasonText = (of: { reason: Reason | null }, t: TFunction) =>
+  of.reason ? t(`reason.${of.reason.code}`, { value: of.reason.value ?? "" }) : "";
 
 /** Rapport texte des liens : morts, à vérifier, redirigés, rangés par raison. */
 export function linkReport(rows: Row[], findings: Map<string, Finding>, profile: string, t: TFunction, date: string) {
@@ -22,6 +22,20 @@ export function linkReport(rows: Row[], findings: Map<string, Finding>, profile:
         const account = row.source === "account" ? ` (${t("library.accountReadOnly")})` : "";
         lines.push(`    - ${row.name || row.url} (${row.url})`, `      ${row.folder || t("library.noFolder")}${account}`);
       }
+    }
+  }
+  return lines.join("\n") + "\n";
+}
+
+/** Rapport texte de la recherche d'icônes : les sites sans icône et les échecs. */
+export function iconReport(rows: Row[], results: Map<string, IconResult>, profile: string, t: TFunction, date: string) {
+  const lines = [t("icons.reportTitle"), date, profile];
+  lines.push("", `${t("icons.found")} : ${rows.filter((r) => results.get(r.url)?.status === "found").length}`);
+  for (const status of ["none", "failed"] as const) {
+    const found = rows.filter((r) => results.get(r.url)?.status === status);
+    lines.push("", `${t(`icons.${status}`)} : ${found.length}`);
+    for (const row of found) {
+      lines.push(`  - ${row.name || row.url} (${row.url})`, `    ${reasonText(results.get(row.url)!, t)}`);
     }
   }
   return lines.join("\n") + "\n";

@@ -10,20 +10,24 @@ import {
   saveReport,
   type Entry,
   type Finding,
+  type IconResult,
   type Library,
   type ProfileRef,
 } from "../../api";
 import { BasketBar } from "./BasketBar";
 import { extraCopies, reasonFor } from "./basket";
+import { IconBar } from "./IconBar";
 import { Inspector } from "./Inspector";
 import { linkReport, reasonText } from "./report";
+import { ScanProgress } from "./ScanProgress";
+import { useIconSearch } from "./useIconSearch";
 import { useLinkCheck } from "./useLinkCheck";
 import { VirtualList } from "./VirtualList";
 
 export type Filter = "all" | "fix" | "noIcon" | "duplicates" | "dead";
 /** `null` : pas encore vérifié. */
 export type Counts = Record<Filter, number | null>;
-export type Row = Entry & { key: string; finding?: Finding };
+export type Row = Entry & { key: string; finding?: Finding; search?: IconResult };
 type Category = Finding["category"];
 
 const matches: Record<Filter, (e: Row) => boolean> = {
@@ -58,7 +62,9 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision 
   const [category, setCategory] = useState<Category>("dead");
   const clearError = useCallback((message: string) => setError(message), []);
   const links = useLinkCheck(profileId, clearError);
-  const checking = links.progress !== null;
+  const search = useIconSearch(profileId, clearError);
+  const checking = links.progress !== null || search.progress !== null;
+  const [written, setWritten] = useState<number | null>(null);
   const findings = links.result?.findings;
   const [basket, setBasket] = useState<Set<string>>(new Set());
   const [removed, setRemoved] = useState<number | null>(null);
@@ -117,8 +123,9 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision 
         ...e,
         key: `${e.source}/${e.nodeId}/${i}`,
         finding: findings?.get(e.url),
+        search: e.hasIcon === false ? search.icons?.get(e.url) : undefined,
       })),
-    [library, findings],
+    [library, findings, search.icons],
   );
   const counts = useMemo<Counts | null>(
     () =>
@@ -185,7 +192,7 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision 
           aria-label={t("library.search")}
         />
         {!!profiles?.length && (
-          <select disabled={checking} value={profileId} onChange={(e) => (setRemoved(null), setProfileId(e.target.value))} aria-label={t("library.profile")}>
+          <select disabled={checking} value={profileId} onChange={(e) => (setRemoved(null), setWritten(null), setProfileId(e.target.value))} aria-label={t("library.profile")}>
             {profiles.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.browserName} — {p.profileName}
@@ -211,6 +218,11 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision 
         </div>
       )}
       {error && <p className="banner notice">{error}</p>}
+      {written !== null && (
+        <p className="banner done" role="status">
+          {t("icons.done", { count: written })}
+        </p>
+      )}
       {removed !== null && (
         <p className="banner done" role="status">
           {t("basket.done", { count: removed })}
@@ -227,7 +239,11 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision 
           ))}
           <div className="health-notes muted small">
             {bulk.some((r) => !basket.has(r.key)) && (
-              <button className="button" onClick={addBulk}>
+              <button
+                className="button"
+                title={filter === "duplicates" ? t("basket.addExtraHint") : undefined}
+                onClick={addBulk}
+              >
                 {t(filter === "duplicates" ? "basket.addExtra" : "basket.addDead", { count: bulk.length })}
               </button>
             )}
@@ -240,21 +256,11 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision 
       {library && filter === "dead" && (
         <div className="scan">
           {links.progress ? (
-            <>
-              <div className="scan-status">
-                <span>
-                  {t(links.progress.pass === 1 ? "links.checking" : "links.retrying", {
-                    done: links.progress.done,
-                    total: links.progress.total,
-                  })}
-                </span>
-                <progress value={links.progress.done} max={links.progress.total || 1} />
-                <span className="muted small scan-url">{links.progress.url}</span>
-              </div>
-              <button className="button" onClick={links.stop}>
-                {t("links.stop")}
-              </button>
-            </>
+            <ScanProgress
+              progress={links.progress}
+              label={links.progress.pass === 1 ? "links.checking" : "links.retrying"}
+              onStop={links.stop}
+            />
           ) : links.result ? (
             <>
               <div className="segmented" role="group">
@@ -291,6 +297,20 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision 
         </div>
       )}
 
+      {library && profile && filter === "noIcon" && (
+        <IconBar
+          search={search}
+          rows={rows}
+          profileId={profile.id}
+          profileName={`${profile.browserName} — ${profile.profileName}`}
+          onWritten={(count) => {
+            setWritten(count);
+            setRound((n) => n + 1);
+          }}
+          onError={clearError}
+        />
+      )}
+
       <div className="library">
         {!library && !error && (
           <p className="empty">{profiles?.length === 0 ? t("library.noProfile") : t("ferry.reading")}</p>
@@ -311,6 +331,8 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision 
               >
                 {r.hasIcon && icons[r.url] ? (
                   <img className="favicon" src={icons[r.url]} alt="" />
+                ) : r.search?.preview ? (
+                  <img className="favicon" src={r.search.preview} alt="" />
                 ) : (
                   <Globe className="favicon muted" size={16} />
                 )}
@@ -319,7 +341,14 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision 
                   <span className="muted small">{r.url}</span>
                 </span>
                 {basket.has(r.key) && <span className="chip removing">{t("basket.chip")}</span>}
-                {r.hasIcon === false && <span className="chip warning">{t("library.noIconChip")}</span>}
+                {r.hasIcon === false && (
+                  <span
+                    className={r.search?.status === "found" ? "chip found" : "chip warning"}
+                    title={r.search ? reasonText(r.search, t) : undefined}
+                  >
+                    {r.search ? t(`icons.chip_${r.search.status}`) : t("library.noIconChip")}
+                  </span>
+                )}
                 {r.finding && (
                   <span className="chip warning" title={reasonText(r.finding, t)}>
                     {t(`links.chip_${r.finding.category}`)}
@@ -337,7 +366,7 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision 
             row={current}
             copies={rows.filter((r) => r.url === current.url && r.key !== current.key)}
             browserId={profile.browserId}
-            icon={current.hasIcon ? icons[current.url] : undefined}
+            icon={current.hasIcon ? icons[current.url] : (current.search?.preview ?? undefined)}
             inBasket={basket.has(current.key)}
             onBasket={reasonFor(current) ? () => toggle(current.key) : undefined}
             onClose={() => setSelected(null)}
