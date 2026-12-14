@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import { useTranslation } from "react-i18next";
-import { Archive, Copy, ImageOff, Info, Library, Link2Off, Moon, Radio, Settings, Ship, Sun, Wrench } from "lucide-react";
+import { Archive, Copy, ImageOff, Library, Link2Off, Moon, Radio, RefreshCw, Settings, Ship, Sun, Wrench } from "lucide-react";
 import { EchoView } from "./features/echo/EchoView";
 import { BackupsView } from "./features/backups/BackupsView";
 import { FerryView } from "./features/ferry/FerryView";
 import { SettingsView } from "./features/settings/SettingsView";
+import { filterColors } from "./filterColors";
 import { applyAppearance, savedAppearance, type AppearanceChoice } from "./preferences";
 import { LibraryView, type Counts, type Filter } from "./features/library/LibraryView";
 
@@ -15,13 +16,15 @@ function Nav(props: {
   color?: string;
   label: string;
   count?: number | null;
+  /** Pied de barre : texte atténué, comme dans Flux. */
+  footer?: boolean;
   selected: boolean;
   onClick: () => void;
 }) {
   const { icon: Icon } = props;
   return (
-    <button className={props.selected ? "nav selected" : "nav"} aria-current={props.selected ? "page" : undefined} onClick={props.onClick}>
-      <Icon size={15} color={props.color} />
+    <button className={["nav", props.footer && "footer", props.selected && "selected"].filter(Boolean).join(" ")} aria-current={props.selected ? "page" : undefined} onClick={props.onClick}>
+      <Icon size={15} color={props.color} strokeWidth={props.footer ? 1.75 : 2} />
       {props.label}
       {!!props.count && <span className="count">{props.count}</span>}
     </button>
@@ -63,13 +66,15 @@ export default function App() {
   );
 
   const bookmarkNav = (key: Filter, icon: typeof Library) => (
-    <Nav icon={icon} label={t(`nav.${key}`)} count={counts?.[key]} selected={view === key} onClick={() => showFilter(key)} />
+    <Nav icon={icon} color={filterColors[key]} label={t(`nav.${key}`)} count={counts?.[key]} selected={view === key} onClick={() => showFilter(key)} />
   );
 
   return (
     <div className="shell">
       <nav className="sidebar">
+        {/* Place des boutons rouge/jaune/vert, puis le nom de l'app comme dans Flux */}
         <div className="titlebar-space" data-tauri-drag-region />
+        <div className="brand" data-tauri-drag-region>Navloom</div>
         <div className="label">{t("nav.bookmarks")}</div>
         <div className="sidebar-profile" ref={setProfileSlot} />
         {bookmarkNav("all", Library)}
@@ -82,10 +87,10 @@ export default function App() {
         <Nav icon={Ship} color="#818cf8" label="Ferry" count={tabCount} selected={view === "ferry"} onClick={() => setView("ferry")} />
         <div className="spacer" />
         <div className="sidebar-separator" role="separator" />
-        <Nav icon={Archive} label={t("nav.backups")} selected={view === "backups"} onClick={() => setView("backups")} />
-        <Nav icon={Settings} label={t("nav.settings")} selected={view === "settings"} onClick={() => setView("settings")} />
-        <div className="nav version">
-          <Info size={15} />
+        <Nav footer icon={Archive} label={t("nav.backups")} selected={view === "backups"} onClick={() => setView("backups")} />
+        <Nav footer icon={Settings} label={t("nav.settings")} selected={view === "settings"} onClick={() => setView("settings")} />
+        <div className="nav footer">
+          <RefreshCw size={15} strokeWidth={1.75} />
           {t("nav.version")}
           <span className="count">{version}</span>
         </div>

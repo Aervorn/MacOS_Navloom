@@ -45,7 +45,8 @@
     "collapseAll": "Collapse all",
     "export": "Export…",
     "openSettings": "Open settings",
-    "readAt": "read at {{time}}"
+    "readAt": "read at {{time}}",
+    "subtitle": "Transfer open tabs from one browser to another"
   },
   "theme": "Switch between light and dark",
   "transfer": {

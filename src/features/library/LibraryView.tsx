@@ -1,6 +1,6 @@
 import { BrowserSelect } from "../../BrowserSelect";
 import { FileDown, Globe } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -16,6 +16,7 @@ import {
   type Library,
   type ProfileRef,
 } from "../../api";
+import { filterColors } from "../../filterColors";
 import { BasketBar } from "./BasketBar";
 import { extraCopies, reasonFor } from "./basket";
 import { IconBar } from "./IconBar";
@@ -241,7 +242,12 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
       {counts && library && (
         <div className="health">
           {(["all", "fix", "noIcon", "duplicates", "dead"] as const).map((key) => (
-            <button key={key} className={filter === key ? "stat selected" : "stat"} onClick={() => onFilter(key)}>
+            <button
+              key={key}
+              className={filter === key ? "stat tool selected" : "stat tool"}
+              style={{ "--tool": filterColors[key] } as CSSProperties}
+              onClick={() => onFilter(key)}
+            >
               <strong>{counts[key] ?? "—"}</strong>
               <span className="muted small">{t(`nav.${key}`)}</span>
             </button>

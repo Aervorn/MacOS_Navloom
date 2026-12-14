@@ -27,7 +27,9 @@ button { font: inherit; color: inherit; }
   background: var(--bg-sidebar);
   border-right: 1px solid var(--separator);
 }
-.titlebar-space { height: var(--titlebar-height); flex-shrink: 0; }
+.titlebar-space { height: 24px; flex-shrink: 0; }
+/* Le `gap` de 2px de la barre s'ajoute à la marge basse. */
+.brand { display: flex; align-items: center; flex-shrink: 0; height: 32px; margin-bottom: 2px; padding: 0 10px; font-size: var(--text-xs); font-weight: 600; letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--text-tertiary); cursor: default; }
 .label {
   padding: 14px 8px 4px;
   font-size: var(--text-xs);
@@ -39,7 +41,8 @@ button { font: inherit; color: inherit; }
 .nav { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: var(--radius-m); }
 .nav.selected { background: var(--selected); font-weight: 600; }
 .sidebar-separator { height: 1px; flex-shrink: 0; margin: 6px -10px 4px; background: var(--separator); }
-.nav.version { color: var(--text-secondary); }
+.nav.footer { color: var(--text-secondary); }
+.nav.footer.selected { color: var(--text); }
 .nav.disabled { color: var(--text-tertiary); }
 .count { margin-left: auto; font-size: var(--text-s); font-weight: 400; color: var(--text-tertiary); }
 .app-card {
@@ -75,6 +78,7 @@ button { font: inherit; color: inherit; }
 }
 .header h1 { margin: 0; font-size: var(--text-l); }
 .header > h1, .header > span { pointer-events: none; white-space: nowrap; }
+.header > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .header input[type="search"] {
   width: 190px;
   height: 28px;
@@ -173,6 +177,9 @@ button.nav.selected { background: var(--selected); }
 .stat { display: flex; flex-direction: column; min-width: 104px; padding: 7px 12px; text-align: left; background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-l); }
 .stat strong { font-size: 18px; }
 .stat.selected { border-color: #6366f1; box-shadow: 0 0 0 1px #6366f1; }
+/* Les cinq cartes des favoris : liseré de la couleur du filtre, contour complet quand elle est choisie. */
+.stat.tool { padding-top: 9px; background: linear-gradient(var(--tool), var(--tool)) top / 100% 3px no-repeat, var(--card); }
+.stat.tool.selected { border-color: var(--tool); box-shadow: 0 0 0 1px var(--tool); }
 .health-notes { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-left: auto; }
 .library { position: relative; flex: 1; min-height: 0; display: flex; }
 .library > .empty { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
@@ -244,3 +251,4 @@ button.nav.selected { background: var(--selected); }
 .setting .path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .setting input[type="number"] { width: 64px; height: 28px; padding: 0 8px; background: var(--bg-elevated); border: 1px solid var(--separator); border-radius: var(--radius-m); }
 .settings-hint { padding: 0 4px; }
+.ferry-count { margin: 0 0 10px; }

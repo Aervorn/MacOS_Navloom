@@ -135,12 +135,7 @@ export function FerryView({ headerExtra, onCount }: Props) {
     <main className="main">
       <header className="header" data-tauri-drag-region>
         <h1>Ferry</h1>
-        {browsers && <span className="muted">{t("ferry.tabs", { count: visible.length })}</span>}
-        {readAt && (
-          <span className="muted small">
-            {t("ferry.readAt", { time: readAt.toLocaleTimeString(i18n.language, { timeStyle: "short" }) })}
-          </span>
-        )}
+        <span className="muted">{t("ferry.subtitle")}</span>
         <div className="spacer" data-tauri-drag-region />
         <input
           type="search"
@@ -160,6 +155,12 @@ export function FerryView({ headerExtra, onCount }: Props) {
       </header>
 
       <div className="content">
+        {browsers && (
+          <p className="ferry-count muted small">
+            {t("ferry.tabs", { count: visible.length })}
+            {readAt && ` · ${t("ferry.readAt", { time: readAt.toLocaleTimeString(i18n.language, { timeStyle: "short" }) })}`}
+          </p>
+        )}
         {error && <p className="notice">{error}</p>}
         {!browsers && !error && <p className="empty">{t("ferry.start")}</p>}
         {browsers?.length === 0 && <p className="empty">{t("ferry.none")}</p>}

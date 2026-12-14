@@ -45,7 +45,8 @@
     "collapseAll": "Tout replier",
     "export": "Exporter…",
     "openSettings": "Ouvrir les réglages",
-    "readAt": "lu à {{time}}"
+    "readAt": "lu à {{time}}",
+    "subtitle": "Transfert des onglets ouverts d'un navigateur à l'autre"
   },
   "theme": "Basculer entre clair et sombre",
   "transfer": {
