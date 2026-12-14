@@ -1,0 +1,41 @@
+{
+  "nav": {
+    "bookmarks": "Favoris",
+    "between": "Entre navigateurs",
+    "all": "Tous les favoris",
+    "fix": "À corriger",
+    "noIcon": "Sans icône",
+    "duplicates": "Doublons",
+    "dead": "Liens morts",
+    "backups": "Sauvegardes",
+    "settings": "Réglages",
+    "soon": "bientôt",
+    "preview": "Aperçu de la migration"
+  },
+  "ferry": {
+    "refresh": "Lire les onglets",
+    "reading": "Lecture…",
+    "search": "Rechercher un onglet",
+    "showPrivate": "Afficher les fenêtres privées",
+    "window": "Fenêtre {{number}}",
+    "private": "Privée",
+    "active": "Onglet actif",
+    "tabs_one": "{{count}} onglet",
+    "tabs_other": "{{count}} onglets",
+    "windows_one": "{{count}} fenêtre",
+    "windows_other": "{{count}} fenêtres",
+    "start": "Lis les onglets de tes navigateurs ouverts. Rien n'est modifié.",
+    "none": "Aucun navigateur ouvert n'a été trouvé.",
+    "noMatch": "Aucun onglet ne correspond à ta recherche.",
+    "permissionDenied": "macOS a refusé l'accès. Autorise Navloom dans Réglages Système › Confidentialité et sécurité › Automatisation.",
+    "notRunning": "Ce navigateur a été fermé pendant la lecture.",
+    "failed": "Impossible de lire les onglets.",
+    "time": "lu en {{ms}} ms",
+    "workspace": "Espace {{position}}",
+    "defaultWorkspace": "Espace par défaut",
+    "otherTabs": "Autres",
+    "shown": "affiché",
+    "cannotClose": "Cet onglet peut être copié mais pas fermé : Opera ne laisse fermer que l'espace affiché."
+  },
+  "theme": "Basculer entre clair et sombre"
+}

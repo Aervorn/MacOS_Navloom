@@ -1,0 +1,41 @@
+{
+  "nav": {
+    "bookmarks": "Bookmarks",
+    "between": "Between browsers",
+    "all": "All bookmarks",
+    "fix": "To fix",
+    "noIcon": "Missing icons",
+    "duplicates": "Duplicates",
+    "dead": "Dead links",
+    "backups": "Backups",
+    "settings": "Settings",
+    "soon": "soon",
+    "preview": "Migration preview"
+  },
+  "ferry": {
+    "refresh": "Read the tabs",
+    "reading": "Reading…",
+    "search": "Search tabs",
+    "showPrivate": "Show private windows",
+    "window": "Window {{number}}",
+    "private": "Private",
+    "active": "Active tab",
+    "tabs_one": "{{count}} tab",
+    "tabs_other": "{{count}} tabs",
+    "windows_one": "{{count}} window",
+    "windows_other": "{{count}} windows",
+    "start": "Read the tabs of your open browsers. Nothing is modified.",
+    "none": "No open browser was found.",
+    "noMatch": "No tab matches your search.",
+    "permissionDenied": "macOS refused access. Allow Navloom in System Settings › Privacy & Security › Automation.",
+    "notRunning": "This browser was closed during the reading.",
+    "failed": "The tabs couldn't be read.",
+    "time": "read in {{ms}} ms",
+    "workspace": "Workspace {{position}}",
+    "defaultWorkspace": "Default workspace",
+    "otherTabs": "Others",
+    "shown": "shown",
+    "cannotClose": "This tab can be copied but not closed: Opera only lets the shown workspace be closed."
+  },
+  "theme": "Switch between light and dark"
+}

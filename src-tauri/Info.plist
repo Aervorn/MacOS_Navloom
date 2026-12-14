@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Sans ce texte, macOS refuse les Apple Events sans rien demander. -->
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Navloom accesses the open tabs of your browsers to display them and transfer them with Ferry.</string>
+	<!-- Clé publique Sparkle de la version Swift : sans elle, la 0.2.0 refuserait de se mettre à jour. -->
+	<key>SUPublicEDKey</key>
+	<string>eZCHe74IeZ8DBTAY+tVftTLA2+kKJT3xD5e/QmhV2sE=</string>
+</dict>
+</plist>

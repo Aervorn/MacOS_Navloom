@@ -35,3 +35,11 @@ dist/
 # Certificat de signature : jamais dans le dépôt
 *.p12
 *.cer
+
+# Tauri et front
+node_modules/
+web-dist/
+target/
+src-tauri/gen/
+*.dmg
+*.app.tar.gz

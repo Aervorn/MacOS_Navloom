@@ -1,0 +1,10 @@
+{
+  "productName": "Navloom Test",
+  "identifier": "io.github.aervorn.Navloom.test",
+  "bundle": {
+    "targets": ["app"],
+    "macOS": {
+      "signingIdentity": "Aervorn Code Signing"
+    }
+  }
+}
