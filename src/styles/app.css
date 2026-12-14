@@ -214,8 +214,8 @@ button.nav.selected { background: var(--selected); }
 .backup .row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .chip.found { color: #16a34a; }
 .echo-route { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
-.echo-card { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-radius: var(--radius-l); border: 1px solid var(--card-border); border-top: 3px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(90deg, #f5b301, #fb7185) border-box; }
-.echo-card.target { background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(90deg, #fb7185, #f5b301) border-box; }
+.echo-card { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 10px; border-radius: var(--radius-l); border: 1px solid var(--card-border); background: linear-gradient(90deg, #f5b301, #fb7185) top / 100% 3px no-repeat, var(--card); }
+.echo-card.target { background-image: linear-gradient(90deg, #fb7185, #f5b301); }
 .echo-card select { font: inherit; color: inherit; height: 28px; background: var(--bg-elevated); border: 1px solid var(--separator); border-radius: var(--radius-m); }
 .echo-hint { margin: 0; padding: 8px 16px 0; }
 .browser-select { position: relative; flex-shrink: 0; }
