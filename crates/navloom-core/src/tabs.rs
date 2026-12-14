@@ -23,6 +23,15 @@ function run(argv) {
 }
 "#;
 
+const INSTALLED_SCRIPT: &str = r#"
+ObjC.import("AppKit");
+function run(argv) {
+  return JSON.stringify(argv.filter(function (id) {
+    return !$.NSWorkspace.sharedWorkspace.URLForApplicationWithBundleIdentifier(id).isNil();
+  }));
+}
+"#;
+
 /// Une requête par propriété (et non par onglet) : rapide même avec des centaines d'onglets.
 const READ_SCRIPT: &str = r#"
 function run(argv) {
@@ -36,7 +45,7 @@ function run(argv) {
 }
 "#;
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Tab {
     pub id: Option<String>,
@@ -48,7 +57,7 @@ pub struct Tab {
     pub workspace_id: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Window {
     pub id: String,
@@ -164,6 +173,19 @@ pub fn running_browsers() -> Result<Vec<&'static Browser>, String> {
     let open: Vec<String> =
         serde_json::from_str(&osascript(RUNNING_SCRIPT, &ids)?).map_err(|e| e.to_string())?;
     Ok(KNOWN.iter().filter(|b| open.iter().any(|id| id == b.bundle_id)).collect())
+}
+
+/// Ce qu'AppleScript voit maintenant, sans les fichiers de session.
+pub fn read_live(browser: &Browser) -> Result<Vec<Window>, String> {
+    parse(&osascript(READ_SCRIPT, &[browser.bundle_id])?).map_err(|e| e.to_string())
+}
+
+/// Navigateurs installés : les cibles possibles d'un transfert (lancées au besoin).
+pub fn installed_browsers() -> Result<Vec<&'static Browser>, String> {
+    let ids: Vec<&str> = KNOWN.iter().map(|b| b.bundle_id).collect();
+    let found: Vec<String> =
+        serde_json::from_str(&osascript(INSTALLED_SCRIPT, &ids)?).map_err(|e| e.to_string())?;
+    Ok(KNOWN.iter().filter(|b| found.iter().any(|id| id == b.bundle_id)).collect())
 }
 
 fn read(browser: &'static Browser) -> BrowserTabs {

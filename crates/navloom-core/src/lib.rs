@@ -5,4 +5,5 @@ pub mod merge;
 pub mod profiles;
 pub mod session;
 pub mod tabs;
+pub mod transfer;
 pub mod workspaces;

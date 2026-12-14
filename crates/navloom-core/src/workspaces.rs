@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::Path;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::session::{self, SessionTab, VIVALDI_KEY};
@@ -21,7 +21,7 @@ pub enum Style {
     Vivaldi,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Workspace {
     pub id: String,
     /// Absent : l'interface écrit « Espace {position} ».

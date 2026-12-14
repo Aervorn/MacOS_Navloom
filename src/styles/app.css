@@ -132,3 +132,17 @@ h2 { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 10px; font-s
 .dot.active { background: #818cf8; }
 .space-title { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-top: 1px solid var(--separator); background: var(--hover); font-weight: 600; }
 .lock { margin-left: auto; display: flex; color: var(--text-tertiary); }
+.toolbar { display: flex; gap: 8px; margin-bottom: 4px; }
+.row input, .card-title input, .space-title input { margin: 0; flex-shrink: 0; accent-color: #6366f1; }
+.transfer { flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--separator); background: var(--bg-elevated); }
+.transfer:empty { display: none; }
+.transfer p { margin: 0; }
+.transfer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.transfer select { font: inherit; color: inherit; height: 28px; background: var(--bg); border: 1px solid var(--separator); border-radius: var(--radius-m); }
+.summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border: 1px solid var(--card-border); border-radius: var(--radius-l); }
+.error { color: var(--danger); }
+.button.danger { background: #c4161c; border-color: #c4161c; color: var(--on-accent); }
+.backdrop { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: var(--backdrop); }
+.dialog { width: 440px; max-width: calc(100vw - 32px); padding: 20px; background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-menu); }
+.dialog h3 { margin: 0 0 8px; font-size: var(--text-l); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }

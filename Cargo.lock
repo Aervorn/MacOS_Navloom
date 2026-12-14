@@ -1670,6 +1670,7 @@ name = "navloom"
 version = "1.0.0"
 dependencies = [
  "navloom-core",
+ "serde",
  "tauri",
  "tauri-build",
 ]

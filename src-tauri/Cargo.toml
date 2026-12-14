@@ -16,3 +16,4 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 navloom-core = { path = "../crates/navloom-core" }
+serde = { version = "1", features = ["derive"] }
