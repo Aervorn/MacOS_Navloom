@@ -1,3 +1,4 @@
+import { BrowserSelect } from "../../BrowserSelect";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -127,14 +128,13 @@ export function TransferBar({ sources, sourceNames, onDone }: Props) {
       {(selected > 0 || progress !== null) && (
         <div className="transfer-row">
           <strong>{t("transfer.selected", { count: selected })}</strong>
-          <select value={targetId} onChange={(e) => setTargetId(e.target.value)} aria-label={t("transfer.target")}>
-            <option value="">{t("transfer.choose")}</option>
-            {targets.map((target) => (
-              <option key={target.id} value={target.id}>
-                {target.name}
-              </option>
-            ))}
-          </select>
+          <BrowserSelect
+            value={targetId}
+            label={t("transfer.target")}
+            placeholder={t("transfer.choose")}
+            options={targets.map((x) => ({ id: x.id, browserId: x.id, label: x.name }))}
+            onChange={setTargetId}
+          />
           {option("singleWindow", t("transfer.singleWindow"))}
           {hasWorkspaces && option("windowPerWorkspace", t("transfer.perWorkspace"), options.singleWindow)}
           {hasPrivate && option("keepPrivate", t("transfer.keepPrivate"))}

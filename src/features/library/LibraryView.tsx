@@ -1,3 +1,4 @@
+import { BrowserSelect } from "../../BrowserSelect";
 import { FileDown, Globe } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -192,13 +193,13 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision 
           aria-label={t("library.search")}
         />
         {!!profiles?.length && (
-          <select disabled={checking} value={profileId} onChange={(e) => (setRemoved(null), setWritten(null), setProfileId(e.target.value))} aria-label={t("library.profile")}>
-            {profiles.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.browserName} — {p.profileName}
-              </option>
-            ))}
-          </select>
+          <BrowserSelect
+            disabled={checking}
+            value={profileId}
+            label={t("library.profile")}
+            options={profiles.map((p) => ({ id: p.id, browserId: p.browserId, label: `${p.browserName} — ${p.profileName}` }))}
+            onChange={(id) => (setRemoved(null), setWritten(null), setProfileId(id))}
+          />
         )}
         <button className="button primary" disabled={checking} onClick={() => setRound(round + 1)}>
           {t("library.refresh")}

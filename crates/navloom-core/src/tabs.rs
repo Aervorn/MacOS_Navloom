@@ -2,6 +2,7 @@
 //! l'automatisation). L'appel est un processus à part : il ne bloque pas l'interface.
 //! macOS attribue la demande d'autorisation à l'app qui lance `osascript`.
 
+use std::collections::HashMap;
 use std::process::Command;
 use std::time::Instant;
 
@@ -29,6 +30,29 @@ function run(argv) {
   return JSON.stringify(argv.filter(function (id) {
     return !$.NSWorkspace.sharedWorkspace.URLForApplicationWithBundleIdentifier(id).isNil();
   }));
+}
+"#;
+
+/// L'icône de chaque application installée, telle que le Finder la montre, en PNG (base64).
+const ICON_SCRIPT: &str = r#"
+ObjC.import("AppKit");
+function run(argv) {
+  var workspace = $.NSWorkspace.sharedWorkspace, found = {};
+  argv.forEach(function (id) {
+    var url = workspace.URLForApplicationWithBundleIdentifier(id);
+    if (url.isNil()) return;
+    var reps = $.NSBitmapImageRep.imageRepsWithData(workspace.iconForFile(url.path).TIFFRepresentation);
+    var best = null;
+    for (var i = 0; i < reps.count; i++) {
+      var rep = reps.objectAtIndex(i);
+      // La plus petite taille suffisante pour un écran Retina.
+      if (rep.pixelsWide >= 32 && (best === null || rep.pixelsWide < best.pixelsWide)) best = rep;
+    }
+    if (best === null) return;
+    var png = best.representationUsingTypeProperties(4, $.NSDictionary.dictionary);
+    found[id] = ObjC.unwrap(png.base64EncodedStringWithOptions(0));
+  });
+  return JSON.stringify(found);
 }
 "#;
 
@@ -186,6 +210,17 @@ pub fn installed_browsers() -> Result<Vec<&'static Browser>, String> {
     let found: Vec<String> =
         serde_json::from_str(&osascript(INSTALLED_SCRIPT, &ids)?).map_err(|e| e.to_string())?;
     Ok(KNOWN.iter().filter(|b| found.iter().any(|id| id == b.bundle_id)).collect())
+}
+
+/// Identifiant du navigateur → image `data:`.
+pub fn browser_icons() -> Result<HashMap<&'static str, String>, String> {
+    let ids: Vec<&str> = KNOWN.iter().map(|b| b.bundle_id).collect();
+    let found: HashMap<String, String> =
+        serde_json::from_str(&osascript(ICON_SCRIPT, &ids)?).map_err(|e| e.to_string())?;
+    Ok(KNOWN
+        .iter()
+        .filter_map(|b| Some((b.id, format!("data:image/png;base64,{}", found.get(b.bundle_id)?))))
+        .collect())
 }
 
 fn read(browser: &'static Browser) -> BrowserTabs {

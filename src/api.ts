@@ -41,6 +41,8 @@ export interface Target {
   name: string;
 }
 
+export const readBrowserIcons = () => invoke<Record<string, string>>("browser_icons");
+
 export interface TransferOptions {
   singleWindow: boolean;
   windowPerWorkspace: boolean;

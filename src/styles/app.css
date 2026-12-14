@@ -216,3 +216,13 @@ button.nav.selected { background: var(--selected); }
 .echo-card.target { background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(90deg, #fb7185, #f5b301) border-box; }
 .echo-card select { font: inherit; color: inherit; height: 28px; background: var(--bg-elevated); border: 1px solid var(--separator); border-radius: var(--radius-m); }
 .echo-hint { margin: 0; padding: 8px 16px 0; }
+.browser-select { position: relative; flex-shrink: 0; }
+.browser-select-button { display: flex; align-items: center; gap: 8px; width: 100%; height: 28px; padding: 0 8px; background: var(--bg-elevated); border: 1px solid var(--separator); border-radius: var(--radius-m); white-space: nowrap; }
+.browser-select-button > span { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; }
+.browser-select img { width: 16px; height: 16px; flex-shrink: 0; }
+.browser-list { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; min-width: 100%; max-height: 320px; overflow: auto; margin: 0; padding: 4px; list-style: none; background: var(--bg-elevated); border: 1px solid var(--separator); border-radius: var(--radius-l); box-shadow: var(--shadow-menu); }
+.browser-list.up { top: auto; bottom: calc(100% + 4px); right: auto; left: 0; }
+.browser-list li { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: var(--radius-s); white-space: nowrap; cursor: default; }
+.browser-list li > span { flex: 1; }
+.browser-list li[data-active="true"] { background: var(--hover); }
+.echo-card .browser-list { right: auto; left: 0; }

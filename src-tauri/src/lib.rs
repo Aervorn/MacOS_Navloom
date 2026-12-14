@@ -42,6 +42,11 @@ async fn ferry_targets() -> Result<Vec<Target>, String> {
     background(|| Ok(tabs::installed_browsers()?.into_iter().map(|b| Target { id: b.id, name: b.name }).collect())).await
 }
 
+#[tauri::command]
+async fn browser_icons() -> Result<HashMap<&'static str, String>, String> {
+    background(tabs::browser_icons).await
+}
+
 /// Aperçu : ne touche à aucun navigateur.
 #[tauri::command]
 fn ferry_plan(request: Request) -> Plan {
@@ -265,6 +270,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             ferry_read,
             ferry_targets,
+            browser_icons,
             ferry_plan,
             ferry_transfer,
             page_icons,

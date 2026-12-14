@@ -1,3 +1,4 @@
+import { BrowserSelect } from "../../BrowserSelect";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { listBackups, readSources, restoreBackup, revealBackup, type Backup, type ProfileRef } from "../../api";
@@ -66,21 +67,16 @@ export function BackupsView({ headerExtra, onRestored }: { headerExtra: ReactNod
       <header className="header" data-tauri-drag-region>
         <h1>{t("nav.backups")}</h1>
         <div className="spacer" data-tauri-drag-region />
-        <select
+        <BrowserSelect
           value={profileId}
-          aria-label={t("library.profile")}
-          onChange={(e) => {
+          label={t("library.profile")}
+          options={profiles.map((p) => ({ id: p.id, browserId: p.browserId, label: `${p.browserName} — ${p.profileName}` }))}
+          onChange={(id) => {
             setBackups(null);
             setRestored(false);
-            setProfileId(e.target.value);
+            setProfileId(id);
           }}
-        >
-          {profiles.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.browserName} — {p.profileName}
-            </option>
-          ))}
-        </select>
+        />
         {headerExtra}
       </header>
 

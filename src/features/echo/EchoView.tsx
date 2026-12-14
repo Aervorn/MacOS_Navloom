@@ -1,3 +1,4 @@
+import { BrowserSelect } from "../../BrowserSelect";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -71,17 +72,16 @@ export function EchoView({ headerExtra }: { headerExtra: ReactNode }) {
   const keyed = lines.map((line, key) => ({ ...line, key }));
   const place = (item: EchoItem) => [roots[item.root] ? t(roots[item.root]) : item.root, ...item.path].join(" / ");
 
-  const card = (label: string, value: string, change: (id: string) => void) => (
-    <label className={`echo-card ${label}`}>
+  const card = (label: "source" | "target", value: string, change: (id: string) => void) => (
+    <div className={`echo-card ${label}`}>
       <span className="muted small">{t(`echo.${label}`)}</span>
-      <select value={value} onChange={(e) => change(e.target.value)}>
-        {profiles?.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.browserName} — {p.profileName}
-          </option>
-        ))}
-      </select>
-    </label>
+      <BrowserSelect
+        value={value}
+        label={t(`echo.${label}`)}
+        options={(profiles ?? []).map((p) => ({ id: p.id, browserId: p.browserId, label: `${p.browserName} — ${p.profileName}` }))}
+        onChange={change}
+      />
+    </div>
   );
 
   const segmented = <V extends Mode | Match>(value: V, values: readonly V[], change: (v: V) => void, label: string) => (
