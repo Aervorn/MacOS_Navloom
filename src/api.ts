@@ -84,3 +84,8 @@ export function runTransfer(request: TransferRequest, progress: (done: number) =
   onProgress.onmessage = progress;
   return invoke<Summary>("ferry_transfer", { request, onProgress });
 }
+export const readFavicons = (browserId: string, urls: string[]) =>
+  invoke<Record<string, string>>("ferry_favicons", { browserId, urls });
+export const openTab = (browserId: string, url: string) => invoke<void>("ferry_open", { browserId, url });
+export const openAutomationSettings = () => invoke<void>("open_automation_settings");
+export const saveReport = (name: string, text: string) => invoke<void>("save_report", { name, text });

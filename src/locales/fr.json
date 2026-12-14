@@ -38,7 +38,14 @@
     "cannotClose": "Cet onglet peut être copié mais pas fermé : Opera ne laisse fermer que l'espace affiché.",
     "select": "Cocher : {{name}}",
     "checkAll": "Tout cocher",
-    "uncheckAll": "Tout décocher"
+    "uncheckAll": "Tout décocher",
+    "open": "Ouvrir dans son navigateur",
+    "copy": "Copier l'URL",
+    "expandAll": "Tout déplier",
+    "collapseAll": "Tout replier",
+    "export": "Exporter…",
+    "openSettings": "Ouvrir les réglages",
+    "readAt": "lu à {{time}}"
   },
   "theme": "Basculer entre clair et sombre",
   "transfer": {
@@ -78,5 +85,10 @@
     "failed_other": "{{count}} impossibles à fermer",
     "skipped_one": "{{count}} onglet laissé de côté (page interne ou déjà dans la cible)",
     "skipped_other": "{{count}} onglets laissés de côté (pages internes ou déjà dans la cible)"
+  },
+  "report": {
+    "title": "Navloom · Ferry — onglets ouverts",
+    "noPrivate": "Fenêtres de navigation privée non incluses.",
+    "file": "onglets-ferry.txt"
   }
 }

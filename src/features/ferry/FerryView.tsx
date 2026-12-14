@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { readTabs, type BrowserTabs } from "../../api";
+import { ChevronDown, ChevronRight, FileDown } from "lucide-react";
+import { openAutomationSettings, readFavicons, readTabs, saveReport, type BrowserTabs } from "../../api";
 import { Check } from "./Check";
+import { report } from "./report";
 import { checkedCount, TabList, type Selection, type ShownTab } from "./TabList";
 import { TransferBar } from "./TransferBar";
 
@@ -12,19 +14,24 @@ interface Props {
 }
 
 export function FerryView({ headerExtra, onCount }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [browsers, setBrowsers] = useState<BrowserTabs[] | null>(null);
   const [reading, setReading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [showPrivate, setShowPrivate] = useState(false);
   const [keys, setKeys] = useState(new Set<string>());
+  const [collapsed, setCollapsed] = useState(new Set<string>());
+  const [icons, setIcons] = useState<Record<string, string>>({});
+  const [readAt, setReadAt] = useState<Date | null>(null);
 
   const refresh = async () => {
     setReading(true);
     setError(null);
     try {
-      setBrowsers(await readTabs());
+      const result = await readTabs();
+      setBrowsers(result);
+      setReadAt(new Date());
       // Les onglets ont pu changer : on ne garde pas des cases qui désigneraient autre chose.
       setKeys(new Set());
     } catch (e) {
@@ -33,6 +40,22 @@ export function FerryView({ headerExtra, onCount }: Props) {
       setReading(false);
     }
   };
+
+  // Les icônes arrivent après les onglets, navigateur par navigateur, sans bloquer l'affichage.
+  useEffect(() => {
+    let stale = false;
+    for (const browser of browsers ?? []) {
+      const urls = browser.windows.flatMap((w) => w.tabs.map((tab) => tab.url));
+      // Une icône manquante n'est pas une erreur : la ligne garde le globe.
+      readFavicons(browser.id, urls).then(
+        (found) => !stale && setIcons((current) => ({ ...current, ...found })),
+        () => {},
+      );
+    }
+    return () => {
+      stale = true;
+    };
+  }, [browsers]);
 
   // Toutes les fenêtres visibles (mode privé pris en compte), chaque onglet avec sa clé.
   const all = useMemo(
@@ -93,6 +116,18 @@ export function FerryView({ headerExtra, onCount }: Props) {
     },
   };
 
+  const windowKeys = shown.flatMap((b) => b.windows.map((w) => `${b.id}/${w.window.id}`));
+  const toggleWindow = (key: string) => {
+    const next = new Set(collapsed);
+    if (!next.delete(key)) next.add(key);
+    setCollapsed(next);
+  };
+
+  const exportReport = () => {
+    const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "long", timeStyle: "short" }).format(new Date());
+    saveReport(t("report.file"), report(browsers ?? [], showPrivate, t, date)).catch((e) => setError(String(e)));
+  };
+
   useEffect(() => onCount(visible.length), [visible.length, onCount]);
   const failures = shown.filter((b) => b.status !== "ok");
 
@@ -101,6 +136,11 @@ export function FerryView({ headerExtra, onCount }: Props) {
       <header className="header" data-tauri-drag-region>
         <h1>Ferry</h1>
         {browsers && <span className="muted">{t("ferry.tabs", { count: visible.length })}</span>}
+        {readAt && (
+          <span className="muted small">
+            {t("ferry.readAt", { time: readAt.toLocaleTimeString(i18n.language, { timeStyle: "short" }) })}
+          </span>
+        )}
         <div className="spacer" data-tauri-drag-region />
         <input
           type="search"
@@ -134,6 +174,17 @@ export function FerryView({ headerExtra, onCount }: Props) {
             <button className="button" onClick={() => setKeys(new Set())} disabled={keys.size === 0}>
               {t("ferry.uncheckAll")}
             </button>
+            <div className="spacer" />
+            <button className="button" onClick={() => setCollapsed(new Set())}>
+              {t("ferry.expandAll")}
+            </button>
+            <button className="button" onClick={() => setCollapsed(new Set(windowKeys))}>
+              {t("ferry.collapseAll")}
+            </button>
+            <button className="button with-icon" onClick={exportReport}>
+              <FileDown size={14} />
+              {t("ferry.export")}
+            </button>
           </div>
         )}
 
@@ -148,28 +199,55 @@ export function FerryView({ headerExtra, onCount }: Props) {
                 </span>
               </h2>
               {browser.status !== "ok" && (
-                <p className="notice" title={browser.detail ?? undefined}>
+                <div className="notice" title={browser.detail ?? undefined}>
                   {t(`ferry.${browser.status}`)}
                   {browser.status === "failed" && browser.detail && <span className="detail">{browser.detail}</span>}
-                </p>
-              )}
-              {browser.windows.map((w) => (
-                <div className="card" key={w.window.id}>
-                  <div className="card-title">
-                    <Check
-                      checked={checkedCount(w.tabs, keys)}
-                      total={w.tabs.length}
-                      label={t("ferry.select", { name: t("ferry.window", { number: w.number }) })}
-                      onChange={() => selection.toggle(w.tabs)}
-                    />
-                    {t("ferry.window", { number: w.number })}
-                    {w.window.profileName && <span className="chip">{w.window.profileName}</span>}
-                    {w.window.isPrivate && <span className="chip">{t("ferry.private")}</span>}
-                    <span className="count">{t("ferry.tabs", { count: w.tabs.length })}</span>
-                  </div>
-                  <TabList window={w.window} tabs={w.tabs} selection={selection} />
+                  {browser.status === "permissionDenied" && (
+                    <button
+                      className="button"
+                      onClick={() => openAutomationSettings().catch((e) => setError(String(e)))}
+                    >
+                      {t("ferry.openSettings")}
+                    </button>
+                  )}
                 </div>
-              ))}
+              )}
+              {browser.windows.map((w) => {
+                const key = `${browser.id}/${w.window.id}`;
+                // Pendant une recherche, tout est déplié pour montrer les résultats.
+                const open = !!query.trim() || !collapsed.has(key);
+                const active = w.tabs.find((tab) => tab.active);
+                return (
+                  <div className="card" key={key}>
+                    <div className="card-title">
+                      <Check
+                        checked={checkedCount(w.tabs, keys)}
+                        total={w.tabs.length}
+                        label={t("ferry.select", { name: t("ferry.window", { number: w.number }) })}
+                        onChange={() => selection.toggle(w.tabs)}
+                      />
+                      <button className="disclosure" onClick={() => toggleWindow(key)} aria-expanded={open}>
+                        {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                        {t("ferry.window", { number: w.number })}
+                      </button>
+                      {w.window.profileName && <span className="chip">{w.window.profileName}</span>}
+                      {w.window.isPrivate && <span className="chip">{t("ferry.private")}</span>}
+                      {!open && active && <span className="peek muted small">{active.title || active.url}</span>}
+                      <span className="count">{t("ferry.tabs", { count: w.tabs.length })}</span>
+                    </div>
+                    {open && (
+                      <TabList
+                        browserId={browser.id}
+                        window={w.window}
+                        tabs={w.tabs}
+                        selection={selection}
+                        icons={icons}
+                        onError={setError}
+                      />
+                    )}
+                  </div>
+                );
+              })}
             </section>
           ),
         )}

@@ -17,3 +17,4 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 navloom-core = { path = "../crates/navloom-core" }
 serde = { version = "1", features = ["derive"] }
+tauri-plugin-dialog = "2"

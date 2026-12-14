@@ -38,7 +38,14 @@
     "cannotClose": "This tab can be copied but not closed: Opera only lets the shown workspace be closed.",
     "select": "Select {{name}}",
     "checkAll": "Check all",
-    "uncheckAll": "Uncheck all"
+    "uncheckAll": "Uncheck all",
+    "open": "Open in its browser",
+    "copy": "Copy URL",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "export": "Export…",
+    "openSettings": "Open settings",
+    "readAt": "read at {{time}}"
   },
   "theme": "Switch between light and dark",
   "transfer": {
@@ -78,5 +85,10 @@
     "failed_other": "{{count}} couldn't be closed",
     "skipped_one": "{{count}} tab left aside (internal page or already in the target)",
     "skipped_other": "{{count}} tabs left aside (internal pages or already in the target)"
+  },
+  "report": {
+    "title": "Navloom · Ferry — open tabs",
+    "noPrivate": "Private browsing windows not included.",
+    "file": "ferry-tabs.txt"
   }
 }
