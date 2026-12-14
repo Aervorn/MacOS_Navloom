@@ -3,6 +3,7 @@
 //! `<profil>-Bookmarks-<date locale>[-<outil>][-avant-restauration].json`
 //! `<profil>-Favicons-<date locale>[-<outil>][-avant-restauration].sqlite`
 
+use std::collections::HashMap;
 use std::fs::{self, OpenOptions};
 use std::io;
 use std::path::{Path, PathBuf};
@@ -52,7 +53,17 @@ pub struct Backup {
     pub size: u64,
 }
 
+/// Celui choisi dans les Réglages, sinon le dossier par défaut.
 pub fn directory() -> Result<PathBuf, String> {
+    let chosen = crate::settings::load().backup_directory;
+    if chosen.is_empty() {
+        default_directory()
+    } else {
+        Ok(PathBuf::from(chosen))
+    }
+}
+
+pub fn default_directory() -> Result<PathBuf, String> {
     let home = std::env::var_os("HOME").ok_or("dossier personnel introuvable")?;
     Ok(PathBuf::from(home).join("Library/Application Support/Navloom/Backups"))
 }
@@ -167,4 +178,80 @@ pub fn create(
         }
     }
     Err("sauvegarde impossible : nom déjà pris".into())
+}
+
+/// Toutes les sauvegardes d'un dossier, tous profils confondus, les plus récentes d'abord.
+pub fn list_all(directory: &Path) -> Vec<Backup> {
+    let mut found: Vec<Backup> = fs::read_dir(directory)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| parse_name(entry.file_name().to_str()?))
+        .collect();
+    found.sort_by(|a, b| b.date.cmp(&a.date).then_with(|| b.id.cmp(&a.id)));
+    found
+}
+
+/// Ne garde que les plus récentes, comptées séparément par profil, fichier, outil et moment
+/// (« avant écriture », « avant restauration ») : Echo ne fait pas disparaître celles de Twins.
+/// Au moins une reste dans chaque lot. `profile_id` limite à un profil. Retourne le nombre retiré.
+pub fn prune(
+    directory: &Path,
+    profile_id: Option<&str>,
+    keep_before_write: usize,
+    keep_before_restore: usize,
+    remove: impl Fn(&Path) -> bool,
+) -> usize {
+    let label = profile_id.map(safe_label);
+    let mut seen: HashMap<(String, &str, Option<&str>, bool), usize> = HashMap::new();
+    let mut removed = 0;
+    for backup in list_all(directory) {
+        if label.as_ref().is_some_and(|l| *l != backup.label) {
+            continue;
+        }
+        let keep = if backup.before_restore { keep_before_restore } else { keep_before_write };
+        let group = (backup.label.clone(), backup.category.file(), backup.tool, backup.before_restore);
+        let count = seen.entry(group).or_default();
+        *count += 1;
+        if *count > keep.max(1) && remove(&directory.join(&backup.id)) {
+            removed += 1;
+        }
+    }
+    removed
+}
+
+/// À la corbeille : une sauvegarde retirée reste récupérable.
+pub fn trash(path: &Path) -> bool {
+    #[allow(unused_mut)]
+    let mut context = ::trash::TrashContext::default();
+    #[cfg(target_os = "macos")]
+    {
+        use ::trash::macos::{DeleteMethod, TrashContextExtMacos};
+        // Sans passer par le Finder, qui demanderait une autorisation d'automatisation.
+        context.set_delete_method(DeleteMethod::NsFileManager);
+    }
+    context.delete(path).is_ok()
+}
+
+/// Déplace les sauvegardes d'un dossier vers un autre, sans rien écraser.
+pub fn move_all(from: &Path, to: &Path) -> Result<usize, String> {
+    let failed = |e: io::Error| format!("io: {e}");
+    fs::create_dir_all(to).map_err(failed)?;
+    let mut moved = 0;
+    for backup in list_all(from) {
+        let (source, target) = (from.join(&backup.id), to.join(&backup.id));
+        if target.exists() {
+            continue;
+        }
+        // D'un disque à l'autre, renommer échoue : on copie puis on retire l'original.
+        if fs::rename(&source, &target).is_err() {
+            if let Err(e) = fs::copy(&source, &target) {
+                let _ = fs::remove_file(&target);
+                return Err(failed(e));
+            }
+            fs::remove_file(&source).map_err(failed)?;
+        }
+        moved += 1;
+    }
+    Ok(moved)
 }

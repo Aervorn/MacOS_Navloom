@@ -12,6 +12,7 @@ pub mod links;
 pub mod merge;
 pub mod profiles;
 pub mod session;
+pub mod settings;
 pub mod sync;
 pub mod tabs;
 pub mod transfer;

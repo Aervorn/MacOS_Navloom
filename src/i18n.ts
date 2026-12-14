@@ -4,7 +4,10 @@ import en from "./locales/en.json";
 import fr from "./locales/fr.json";
 
 // Anglais comme langue source, français si le système est en français.
-const language = navigator.language.startsWith("fr") ? "fr" : "en";
+export const systemLanguage = navigator.language.startsWith("fr") ? "fr" : "en";
+// Le choix des Réglages passe avant.
+const saved = localStorage.getItem("language");
+const language = saved === "fr" || saved === "en" ? saved : systemLanguage;
 document.documentElement.lang = language;
 
 void i18n.use(initReactI18next).init({

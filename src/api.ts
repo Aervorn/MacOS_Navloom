@@ -238,3 +238,16 @@ export interface EchoSummary {
 }
 export const applyEcho = (sourceId: string, targetId: string, request: EchoRequest) =>
   invoke<EchoSummary>("echo_apply", { sourceId, targetId, request });
+
+export interface SettingsState {
+  settings: { backupDirectory: string; autoPrune: boolean; keepBeforeWrite: number; keepBeforeRestore: number };
+  folder: string;
+}
+export const readSettings = () => invoke<SettingsState>("settings_get");
+export const setPruning = ({ autoPrune, keepBeforeWrite, keepBeforeRestore }: SettingsState["settings"]) =>
+  invoke<SettingsState>("settings_set_pruning", { autoPrune, keepBeforeWrite, keepBeforeRestore });
+export const changeBackupFolder = (useDefault: boolean) => invoke<number>("backup_folder_change", { useDefault });
+export const moveBackups = () => invoke<number>("backup_folder_move");
+export const openBackupFolder = () => invoke<void>("backup_folder_open");
+export const cleanBackups = () => invoke<number>("backups_clean");
+export const deleteBackup = (profileId: string, backupId: string) => invoke<void>("backup_delete", { profileId, backupId });

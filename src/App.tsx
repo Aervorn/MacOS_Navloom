@@ -1,26 +1,13 @@
 import { useEffect, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import { useTranslation } from "react-i18next";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Archive, Copy, ImageOff, Info, Library, Link2Off, Moon, Radio, Settings, Ship, Sun, Wrench } from "lucide-react";
 import { EchoView } from "./features/echo/EchoView";
 import { BackupsView } from "./features/backups/BackupsView";
 import { FerryView } from "./features/ferry/FerryView";
+import { SettingsView } from "./features/settings/SettingsView";
+import { applyAppearance, savedAppearance, type AppearanceChoice } from "./preferences";
 import { LibraryView, type Counts, type Filter } from "./features/library/LibraryView";
-
-type Appearance = "light" | "dark";
-
-function initialAppearance(): Appearance {
-  const saved = localStorage.getItem("appearance");
-  const value =
-    saved === "light" || saved === "dark"
-      ? saved
-      : window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-  if (saved) document.documentElement.dataset.appearance = value;
-  return value;
-}
 
 /** Une entrée de la barre latérale. */
 function Nav(props: {
@@ -41,23 +28,11 @@ function Nav(props: {
   );
 }
 
-/** Entrées pas encore portées : visibles pour montrer l'organisation, mais inactives. */
-function Soon({ icon: Icon, label }: { icon: typeof Library; label: string }) {
-  const { t } = useTranslation();
-  return (
-    <div className="nav disabled" aria-disabled="true">
-      <Icon size={15} />
-      {label}
-      <span className="count">{t("nav.soon")}</span>
-    </div>
-  );
-}
-
 export default function App() {
   const { t } = useTranslation();
   const [tabCount, setTabCount] = useState<number | null>(null);
   const [counts, setCounts] = useState<Counts | null>(null);
-  const [view, setView] = useState<Filter | "echo" | "ferry" | "backups">("all");
+  const [view, setView] = useState<Filter | "echo" | "ferry" | "backups" | "settings">("all");
   const [revision, setRevision] = useState(0);
   const [version, setVersion] = useState("");
   const [profileSlot, setProfileSlot] = useState<HTMLDivElement | null>(null);
@@ -66,15 +41,15 @@ export default function App() {
   }, []);
   // Le dernier filtre reste affiché sous Ferry : revenir aux favoris ne les relit pas.
   const [filter, setFilter] = useState<Filter>("all");
-  const [appearance, setAppearance] = useState(initialAppearance);
+  const [appearance, setAppearance] = useState(savedAppearance);
 
-  const toggleAppearance = () => {
-    const next = appearance === "dark" ? "light" : "dark";
+  const chooseAppearance = (next: AppearanceChoice) => {
     setAppearance(next);
-    document.documentElement.dataset.appearance = next;
-    localStorage.setItem("appearance", next);
-    void getCurrentWindow().setTheme(next);
+    applyAppearance(next);
   };
+  // La fenêtre native reprend le choix enregistré.
+  useEffect(() => applyAppearance(savedAppearance()), []);
+  const dark = appearance === "system" ? window.matchMedia("(prefers-color-scheme: dark)").matches : appearance === "dark";
 
   const showFilter = (next: Filter) => {
     setFilter(next);
@@ -82,8 +57,8 @@ export default function App() {
   };
 
   const themeButton = (
-    <button className="icon-button" onClick={toggleAppearance} aria-label={t("theme")} title={t("theme")}>
-      {appearance === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+    <button className="icon-button" onClick={() => chooseAppearance(dark ? "light" : "dark")} aria-label={t("theme")} title={t("theme")}>
+      {dark ? <Sun size={16} /> : <Moon size={16} />}
     </button>
   );
 
@@ -108,7 +83,7 @@ export default function App() {
         <div className="spacer" />
         <div className="sidebar-separator" role="separator" />
         <Nav icon={Archive} label={t("nav.backups")} selected={view === "backups"} onClick={() => setView("backups")} />
-        <Soon icon={Settings} label={t("nav.settings")} />
+        <Nav icon={Settings} label={t("nav.settings")} selected={view === "settings"} onClick={() => setView("settings")} />
         <div className="nav version">
           <Info size={15} />
           {t("nav.version")}
@@ -124,13 +99,14 @@ export default function App() {
       </nav>
 
       {/* Les deux écrans restent montés : on retrouve ses cases cochées en revenant. */}
-      <div className="view" hidden={view === "echo" || view === "ferry" || view === "backups"}>
-        <LibraryView filter={filter} onFilter={showFilter} onCounts={setCounts} headerExtra={themeButton} revision={revision} profileSlot={profileSlot} active={view !== "echo" && view !== "ferry" && view !== "backups"} />
+      <div className="view" hidden={view !== filter}>
+        <LibraryView filter={filter} onFilter={showFilter} onCounts={setCounts} headerExtra={themeButton} revision={revision} profileSlot={profileSlot} active={view === filter} />
       </div>
       <div className="view" hidden={view !== "ferry"}>
         <FerryView onCount={setTabCount} headerExtra={themeButton} />
       </div>
       {view === "echo" && <EchoView headerExtra={themeButton} onWritten={() => setRevision((n) => n + 1)} />}
+      {view === "settings" && <SettingsView appearance={appearance} onAppearance={chooseAppearance} headerExtra={themeButton} />}
       {view === "backups" && <BackupsView headerExtra={themeButton} onRestored={() => setRevision((n) => n + 1)} />}
     </div>
   );

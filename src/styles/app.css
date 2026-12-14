@@ -233,3 +233,14 @@ button.nav.selected { background: var(--selected); }
 .sidebar .browser-list { right: auto; left: 0; width: 100%; }
 .sidebar .browser-list li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .echo-card .browser-list { right: auto; left: 0; }
+
+.settings .label { margin: 0; padding: 12px 4px 6px; }
+.settings > * { max-width: 680px; }
+.settings .card { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-l); }
+.setting { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; }
+.setting + .setting { border-top: 1px solid var(--separator); }
+.setting > :first-child { flex: 1; min-width: 0; }
+.setting .row-text { display: flex; flex-direction: column; }
+.setting .path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.setting input[type="number"] { width: 64px; height: 28px; padding: 0 8px; background: var(--bg-elevated); border: 1px solid var(--separator); border-radius: var(--radius-m); }
+.settings-hint { padding: 0 4px; }

@@ -16,7 +16,7 @@ use crate::echo::{self, Match, MergePlan, MirrorPlan, UrlOptions};
 use crate::echo_write;
 use crate::icons::Icon;
 use crate::write::{self, Removal};
-use crate::{favicons, profiles, tabs};
+use crate::{settings, favicons, profiles, tabs};
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -173,6 +173,7 @@ pub fn remove(id: &str, removals: &[Removal]) -> Result<String, String> {
     let (browser, directory) = locate(id)?;
     check_writable(&status(browser, &directory)?, true)?;
     let backup = write::remove(&directory, id, removals, &backups::directory()?)?;
+    auto_prune(id);
     Ok(backup.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default())
 }
 
@@ -185,7 +186,9 @@ pub fn missing_icon_urls(id: &str) -> Result<Vec<String>, String> {
 pub fn add_icons(id: &str, icons: &[(String, Icon)]) -> Result<usize, String> {
     let (browser, directory) = locate(id)?;
     check_writable(&status(browser, &directory)?, false)?;
-    write::add_icons(&directory, id, icons, &backups::directory()?)
+    let added = write::add_icons(&directory, id, icons, &backups::directory()?)?;
+    auto_prune(id);
+    Ok(added)
 }
 
 #[derive(Debug, Serialize)]
@@ -233,14 +236,38 @@ pub fn apply_echo(source_id: &str, target_id: &str, request: &echo_write::Reques
     let source = locate(source_id)?.1;
     let (browser, target) = locate(target_id)?;
     check_writable(&status(browser, &target)?, true)?;
-    echo_write::apply(&source, &target, target_id, request, &backups::directory()?)
+    let summary = echo_write::apply(&source, &target, target_id, request, &backups::directory()?)?;
+    auto_prune(target_id);
+    Ok(summary)
 }
 
 pub fn restore(id: &str, backup_id: &str) -> Result<(), String> {
     let (browser, directory) = locate(id)?;
     let category = backups::parse_name(backup_id).ok_or("missingBackup")?.category;
     check_writable(&status(browser, &directory)?, category == Category::Bookmarks)?;
-    write::restore(&directory, id, backup_id, &backups::directory()?)
+    write::restore(&directory, id, backup_id, &backups::directory()?)?;
+    auto_prune(id);
+    Ok(())
+}
+
+/// Les anciennes sauvegardes du profil partent à la corbeille, si le réglage le demande.
+fn auto_prune(id: &str) {
+    let settings = settings::load();
+    if let (true, Ok(directory)) = (settings.auto_prune, backups::directory()) {
+        backups::prune(&directory, Some(id), settings.keep_before_write, settings.keep_before_restore, backups::trash);
+    }
+}
+
+/// « Nettoyer maintenant » : tous les profils.
+pub fn clean_backups() -> Result<usize, String> {
+    let settings = settings::load();
+    let directory = backups::directory()?;
+    Ok(backups::prune(&directory, None, settings.keep_before_write, settings.keep_before_restore, backups::trash))
+}
+
+pub fn delete_backup(id: &str, backup_id: &str) -> Result<(), String> {
+    let path = backup_path(id, backup_id)?;
+    backups::trash(&path).then_some(()).ok_or_else(|| "trash".into())
 }
 
 #[derive(Debug, Serialize)]

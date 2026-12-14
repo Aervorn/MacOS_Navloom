@@ -1,7 +1,8 @@
 import { BrowserSelect } from "../../BrowserSelect";
+import { Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { listBackups, readSources, restoreBackup, revealBackup, type Backup, type ProfileRef } from "../../api";
+import { deleteBackup, listBackups, openBackupFolder, readSources, restoreBackup, revealBackup, type Backup, type ProfileRef } from "../../api";
 import { useWriteStatus } from "../../useWriteStatus";
 import { writeError } from "../../writeError";
 
@@ -67,6 +68,9 @@ export function BackupsView({ headerExtra, onRestored }: { headerExtra: ReactNod
       <header className="header" data-tauri-drag-region>
         <h1>{t("nav.backups")}</h1>
         <div className="spacer" data-tauri-drag-region />
+        <button className="button" onClick={() => openBackupFolder().catch((e) => setError(writeError(e, t)))}>
+          {t("backups.openFolder")}
+        </button>
         <BrowserSelect
           value={profileId}
           label={t("library.profile")}
@@ -104,6 +108,14 @@ export function BackupsView({ headerExtra, onRestored }: { headerExtra: ReactNod
             </button>
             <button className="button" disabled={b.count === null} onClick={() => (setRestored(false), setPending(b))}>
               {t("backups.restore")}
+            </button>
+            <button
+              className="icon-button"
+              title={t("backups.trash")}
+              aria-label={t("backups.trash")}
+              onClick={() => deleteBackup(profileId, b.id).then(reload, (e) => setError(writeError(e, t)))}
+            >
+              <Trash2 size={15} />
             </button>
           </div>
         ))}

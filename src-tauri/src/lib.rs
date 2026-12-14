@@ -4,11 +4,14 @@ mod window_frame;
 
 use tauri::Manager;
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use navloom_core::browsers::KNOWN;
 use navloom_core::favicons;
+use navloom_core::backups;
+use navloom_core::settings::{self, Settings};
 use navloom_core::echo::{Match, UrlOptions};
 use navloom_core::echo_write::{Request as EchoRequest, Summary as EchoSummary};
 use navloom_core::library::{self, Comparison, CountedBackup, Library, Sources, WriteStatus};
@@ -118,6 +121,95 @@ async fn echo_compare(source_id: String, target_id: String, mode: Match, options
 #[tauri::command]
 async fn echo_apply(source_id: String, target_id: String, request: EchoRequest) -> Result<EchoSummary, String> {
     background(move || library::apply_echo(&source_id, &target_id, &request)).await
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SettingsState {
+    settings: Settings,
+    /// Le dossier réellement utilisé, « ~ » à la place du dossier personnel.
+    folder: String,
+}
+
+fn settings_state() -> Result<SettingsState, String> {
+    let folder = backups::directory()?.to_string_lossy().into_owned();
+    let folder = match std::env::var("HOME") {
+        Ok(home) if folder.starts_with(&home) => format!("~{}", &folder[home.len()..]),
+        _ => folder,
+    };
+    Ok(SettingsState { settings: settings::load(), folder })
+}
+
+#[tauri::command]
+async fn settings_get() -> Result<SettingsState, String> {
+    background(settings_state).await
+}
+
+/// La purge ; le dossier ne change que par `backup_folder_change`.
+#[tauri::command]
+async fn settings_set_pruning(auto_prune: bool, keep_before_write: usize, keep_before_restore: usize) -> Result<SettingsState, String> {
+    background(move || {
+        settings::save(&Settings {
+            auto_prune,
+            keep_before_write: keep_before_write.clamp(1, 100),
+            keep_before_restore: keep_before_restore.clamp(1, 100),
+            ..settings::load()
+        })?;
+        settings_state()
+    })
+    .await
+}
+
+/// L'ancien dossier, tant que l'utilisateur n'a pas dit s'il faut déplacer ses sauvegardes.
+#[derive(Default)]
+struct PreviousFolder(Mutex<Option<PathBuf>>);
+
+/// Choisit un dossier (ou revient à celui par défaut). Retourne le nombre de sauvegardes restées dans l'ancien.
+#[tauri::command]
+async fn backup_folder_change(app: AppHandle, previous: State<'_, PreviousFolder>, use_default: bool) -> Result<usize, String> {
+    let (old, count) = background(move || {
+        let old = backups::directory()?;
+        let chosen = if use_default {
+            String::new()
+        } else {
+            match app.dialog().file().set_directory(&old).blocking_pick_folder() {
+                Some(folder) => folder.into_path().map_err(|e| e.to_string())?.to_string_lossy().into_owned(),
+                None => return Ok((old, 0)),
+            }
+        };
+        settings::save(&Settings { backup_directory: chosen, ..settings::load() })?;
+        let count = if backups::directory()? == old { 0 } else { backups::list_all(&old).len() };
+        Ok((old, count))
+    })
+    .await?;
+    *previous.0.lock().map_err(|e| e.to_string())? = (count > 0).then_some(old);
+    Ok(count)
+}
+
+#[tauri::command]
+async fn backup_folder_move(previous: State<'_, PreviousFolder>) -> Result<usize, String> {
+    let old = previous.0.lock().map_err(|e| e.to_string())?.take().ok_or("missingBackup")?;
+    background(move || backups::move_all(&old, &backups::directory()?)).await
+}
+
+#[tauri::command]
+async fn backup_folder_open() -> Result<(), String> {
+    background(|| {
+        let folder = backups::directory()?;
+        std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+        open(&[&folder.to_string_lossy()])
+    })
+    .await
+}
+
+#[tauri::command]
+async fn backups_clean() -> Result<usize, String> {
+    background(library::clean_backups).await
+}
+
+#[tauri::command]
+async fn backup_delete(profile_id: String, backup_id: String) -> Result<(), String> {
+    background(move || library::delete_backup(&profile_id, &backup_id)).await
 }
 
 #[tauri::command]
@@ -282,6 +374,7 @@ pub fn run() {
             Ok(())
         })
         .manage(LinkCancel::default())
+        .manage(PreviousFolder::default())
         .manage(IconSearch::default())
         .invoke_handler(tauri::generate_handler![
             ferry_read,
@@ -308,7 +401,14 @@ pub fn run() {
             icons_cancel,
             icons_write,
             echo_compare,
-            echo_apply
+            echo_apply,
+            settings_get,
+            settings_set_pruning,
+            backup_folder_change,
+            backup_folder_move,
+            backup_folder_open,
+            backups_clean,
+            backup_delete
         ])
         .run(tauri::generate_context!())
         .expect("erreur au démarrage de Navloom");

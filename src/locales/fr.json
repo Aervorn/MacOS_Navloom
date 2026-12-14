@@ -10,7 +10,6 @@
     "backups": "Sauvegardes",
     "settings": "Réglages",
     "version": "Version",
-    "soon": "bientôt",
     "preview": "Aperçu de la migration"
   },
   "ferry": {
@@ -165,7 +164,8 @@
     "noLocal": "Ce profil n'a pas de fichier de favoris local (favoris uniquement dans le compte ?).",
     "sameProfile": "Choisis une cible différente de la source.",
     "nothing": "Il n'y a rien à copier.",
-    "sourceEmpty": "La source n'a aucun favori web : une copie complète viderait la cible."
+    "sourceEmpty": "La source n'a aucun favori web : une copie complète viderait la cible.",
+    "trash": "Impossible de mettre ce fichier à la corbeille."
   },
   "basket": {
     "count_one": "{{count}} favori à supprimer",
@@ -206,7 +206,9 @@
     "confirmTitle": "Restaurer cette sauvegarde ?",
     "confirm_bookmarks": "Les favoris reviendront à leur état du {{date}}. Les changements faits depuis seront perdus.",
     "confirm_favicons": "Les icônes reviendront à leur état du {{date}}.",
-    "confirmSafety": "Le fichier actuel est d'abord sauvegardé."
+    "confirmSafety": "Le fichier actuel est d'abord sauvegardé.",
+    "openFolder": "Ouvrir le dossier",
+    "trash": "Mettre à la corbeille"
   },
   "icons": {
     "intro": "Cherche les icônes manquantes sur chaque site. Rien n'est encore écrit.",
@@ -303,5 +305,34 @@
     "note_noDatabase": "Icônes non copiées : la source ou la cible n'a pas de base d'icônes.",
     "note_sourceUnreadable": "Icônes non copiées : celles de la source sont illisibles.",
     "note_writeFailed": "Les icônes n'ont pas pu être écrites."
+  },
+  "settings": {
+    "general": "Général",
+    "appearance": "Apparence",
+    "language": "Langue",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre",
+    "fr": "Français",
+    "en": "English",
+    "folder": "Dossier des sauvegardes",
+    "choose": "Choisir…",
+    "default": "Par défaut",
+    "show": "Afficher",
+    "left_one": "{{count}} sauvegarde est restée dans l'ancien dossier. Si tu l'y laisses, elle n'apparaîtra plus dans Sauvegardes.",
+    "left_other": "{{count}} sauvegardes sont restées dans l'ancien dossier. Si tu les y laisses, elles n'apparaîtront plus dans Sauvegardes.",
+    "keepThere": "Laisser en place",
+    "move": "Déplacer",
+    "moved_one": "{{count}} sauvegarde déplacée.",
+    "moved_other": "{{count}} sauvegardes déplacées.",
+    "autoPrune": "Supprimer automatiquement les anciennes sauvegardes",
+    "keepBeforeWrite": "Sauvegardes « avant écriture » à garder",
+    "keepBeforeRestore": "Sauvegardes « avant restauration » à garder",
+    "clean": "Nettoyer maintenant",
+    "cleanHint": "Sinon, le nettoyage a lieu à la prochaine écriture.",
+    "cleaned_one": "{{count}} sauvegarde mise à la corbeille.",
+    "cleaned_other": "{{count}} sauvegardes mises à la corbeille.",
+    "nothing": "Rien à nettoyer.",
+    "hint": "Une sauvegarde est faite avant chaque écriture et chaque restauration. Elles sont comptées séparément pour chaque profil et chaque outil ; celles en trop vont à la corbeille."
   }
 }

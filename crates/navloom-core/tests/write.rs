@@ -122,3 +122,23 @@ fn guards() {
     assert!(check_writable(&status(false, SyncStatus::Enabled), false).is_ok());
     assert!(check_writable(&status(false, SyncStatus::Unknown), true).is_ok());
 }
+
+#[test]
+fn prunes_each_group_separately() {
+    let directory = folder("prune");
+    let name = |day: u32, suffix: &str| format!("vivaldi-Default-Bookmarks-2026-01-{day:02}T10-00-00+01-00{suffix}.json");
+    for day in 1..=3 {
+        fs::write(directory.join(name(day, "-twins")), "{}").unwrap();
+    }
+    fs::write(directory.join(name(1, "-echo")), "{}").unwrap();
+    fs::write(directory.join(name(1, "-twins-avant-restauration")), "{}").unwrap();
+    let remove = |path: &std::path::Path| fs::remove_file(path).is_ok();
+    assert_eq!(backups::prune(&directory, Some("opera/Default"), 1, 1, remove), 0);
+    // Zéro demandé : une reste quand même.
+    assert_eq!(backups::prune(&directory, Some("vivaldi/Default"), 0, 0, remove), 2);
+    assert!(directory.join(name(3, "-twins")).exists());
+    assert_eq!(backups::list_all(&directory).len(), 3);
+    let elsewhere = directory.join("ailleurs");
+    assert_eq!(backups::move_all(&directory, &elsewhere).unwrap(), 3);
+    assert!(backups::list_all(&directory).is_empty());
+}
