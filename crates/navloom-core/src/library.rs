@@ -13,6 +13,7 @@ use crate::sync::{self, SyncStatus};
 use crate::transfer::is_transferable;
 use crate::backups::{self, Backup, Category};
 use crate::echo::{self, Match, MergePlan, MirrorPlan, UrlOptions};
+use crate::echo_write;
 use crate::icons::Icon;
 use crate::write::{self, Removal};
 use crate::{favicons, profiles, tabs};
@@ -222,6 +223,17 @@ pub fn compare(source_id: &str, target_id: &str, mode: Match, options: UrlOption
         target_sync: fs::read(directory.join("Preferences"))
             .map_or(SyncStatus::Unknown, |p| sync::detect(browser.id, &p)),
     })
+}
+
+/// Copie les favoris vers la cible, qui doit être fermée et sans synchro. La source est seulement lue.
+pub fn apply_echo(source_id: &str, target_id: &str, request: &echo_write::Request) -> Result<echo_write::Summary, String> {
+    if source_id == target_id {
+        return Err("sameProfile".into());
+    }
+    let source = locate(source_id)?.1;
+    let (browser, target) = locate(target_id)?;
+    check_writable(&status(browser, &target)?, true)?;
+    echo_write::apply(&source, &target, target_id, request, &backups::directory()?)
 }
 
 pub fn restore(id: &str, backup_id: &str) -> Result<(), String> {

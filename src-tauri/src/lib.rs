@@ -10,6 +10,7 @@ use std::sync::{Arc, Mutex};
 use navloom_core::browsers::KNOWN;
 use navloom_core::favicons;
 use navloom_core::echo::{Match, UrlOptions};
+use navloom_core::echo_write::{Request as EchoRequest, Summary as EchoSummary};
 use navloom_core::library::{self, Comparison, CountedBackup, Library, Sources, WriteStatus};
 use navloom_core::links::{self, Progress, Report};
 use navloom_core::icons::{self, Icon, Outcome};
@@ -111,6 +112,12 @@ async fn library_read(profile_id: String) -> Result<Library, String> {
 #[tauri::command]
 async fn echo_compare(source_id: String, target_id: String, mode: Match, options: UrlOptions) -> Result<Comparison, String> {
     background(move || library::compare(&source_id, &target_id, mode, options)).await
+}
+
+/// Écrit dans la cible (sauvegardes d'abord), après comparaison confirmée par l'utilisateur.
+#[tauri::command]
+async fn echo_apply(source_id: String, target_id: String, request: EchoRequest) -> Result<EchoSummary, String> {
+    background(move || library::apply_echo(&source_id, &target_id, &request)).await
 }
 
 #[tauri::command]
@@ -300,7 +307,8 @@ pub fn run() {
             icons_search,
             icons_cancel,
             icons_write,
-            echo_compare
+            echo_compare,
+            echo_apply
         ])
         .run(tauri::generate_context!())
         .expect("erreur au démarrage de Navloom");

@@ -103,7 +103,7 @@ pub fn without(data: &[u8], removals: &[Removal], account: &[String]) -> Result<
 }
 
 /// Remplace `file` d'un seul coup, avec les mêmes permissions.
-fn replace(file: &Path, data: &[u8]) -> Result<(), Code> {
+pub(crate) fn replace(file: &Path, data: &[u8]) -> Result<(), Code> {
     let temporary = file.with_file_name(".navloom-tmp");
     let result = (|| {
         let _ = fs::remove_file(&temporary);
@@ -140,7 +140,7 @@ pub fn remove(profile: &Path, profile_id: &str, removals: &[Removal], backup_dir
 }
 
 /// Microsecondes depuis le 1er janvier 1601, le format de date de Chromium.
-fn chromium_now() -> i64 {
+pub(crate) fn chromium_now() -> i64 {
     chrono::Utc::now().timestamp_micros() + 11_644_473_600_000_000
 }
 

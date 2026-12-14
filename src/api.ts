@@ -221,3 +221,20 @@ export const compareProfiles = (sourceId: string, targetId: string, mode: "anywh
   invoke<Comparison>("echo_compare", { sourceId, targetId, mode, options });
 export const openDiskAccessSettings = () => invoke<void>("open_disk_access_settings");
 export const relaunch = () => invoke<void>("relaunch");
+
+export interface EchoRequest {
+  mode: "anywhere" | "sameFolder";
+  options: UrlOptions;
+  /** La comparaison que l'utilisateur a vue : le moteur refuse si elle a changé. */
+  expected: { kind: "merge"; toAdd: EchoItem[] } | { kind: "mirror"; plan: Comparison["mirror"] };
+  copyIcons: boolean;
+}
+export interface EchoSummary {
+  added: number;
+  removed: number;
+  iconsCopied: number;
+  iconsMissing: number;
+  iconsNote: "noDatabase" | "sourceUnreadable" | "writeFailed" | null;
+}
+export const applyEcho = (sourceId: string, targetId: string, request: EchoRequest) =>
+  invoke<EchoSummary>("echo_apply", { sourceId, targetId, request });

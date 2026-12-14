@@ -8,6 +8,7 @@ authors.workspace = true
 
 [dependencies]
 url = "2"
+uuid = { version = "1", features = ["v4"] }
 image = { version = "0.25", default-features = false, features = ["png", "ico", "jpeg", "gif", "webp", "bmp"] }
 regex = "1"
 resvg = { version = "0.45", default-features = false }

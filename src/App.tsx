@@ -130,7 +130,7 @@ export default function App() {
       <div className="view" hidden={view !== "ferry"}>
         <FerryView onCount={setTabCount} headerExtra={themeButton} />
       </div>
-      {view === "echo" && <EchoView headerExtra={themeButton} />}
+      {view === "echo" && <EchoView headerExtra={themeButton} onWritten={() => setRevision((n) => n + 1)} />}
       {view === "backups" && <BackupsView headerExtra={themeButton} onRestored={() => setRevision((n) => n + 1)} />}
     </div>
   );

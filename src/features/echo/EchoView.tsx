@@ -2,9 +2,10 @@ import { BrowserSelect } from "../../BrowserSelect";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { compareProfiles, readSources, type Comparison, type EchoItem, type ProfileRef, type UrlOptions } from "../../api";
+import { compareProfiles, readSources, type Comparison, type EchoItem, type EchoSummary, type ProfileRef, type UrlOptions } from "../../api";
 import { writeError } from "../../writeError";
 import { VirtualList } from "../library/VirtualList";
+import { EchoApply } from "./EchoApply";
 
 type Mode = "merge" | "mirror";
 type Match = "anywhere" | "sameFolder";
@@ -16,8 +17,8 @@ const roots: Record<string, string> = { bookmark_bar: "echo.bar", other: "echo.o
 const remembered = (key: string, profiles: ProfileRef[], fallback?: ProfileRef) =>
   profiles.find((p) => p.id === localStorage.getItem(key))?.id ?? fallback?.id ?? "";
 
-/** Comparer une source et une cible : rien n'est modifié. */
-export function EchoView({ headerExtra }: { headerExtra: ReactNode }) {
+/** Comparer une source et une cible, puis copier après confirmation. */
+export function EchoView({ headerExtra, onWritten }: { headerExtra: ReactNode; onWritten: () => void }) {
   const { t } = useTranslation();
   const [profiles, setProfiles] = useState<ProfileRef[] | null>(null);
   const [sourceId, setSourceId] = useState("");
@@ -28,6 +29,7 @@ export function EchoView({ headerExtra }: { headerExtra: ReactNode }) {
   const [comparison, setComparison] = useState<Comparison | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [round, setRound] = useState(0);
+  const [done, setDone] = useState<EchoSummary | null>(null);
 
   useEffect(() => {
     readSources().then(
@@ -60,6 +62,11 @@ export function EchoView({ headerExtra }: { headerExtra: ReactNode }) {
       stale = true;
     };
   }, [sourceId, targetId, match, options, round, t]);
+
+  useEffect(() => setDone(null), [sourceId, targetId, mode]);
+
+  const source = profiles?.find((p) => p.id === sourceId);
+  const target = profiles?.find((p) => p.id === targetId);
 
   const lines: Omit<Line, "key">[] = !comparison
     ? []
@@ -148,6 +155,21 @@ export function EchoView({ headerExtra }: { headerExtra: ReactNode }) {
       {sourceId && sourceId === targetId && <p className="banner notice">{t("write.sameProfile")}</p>}
       {comparison?.targetSync === "enabled" && <p className="banner notice">{t("echo.sync")}</p>}
 
+      {done && (
+        <p className="banner done" role="status">
+          {[
+            t("echo.doneAdded", { count: done.added }),
+            done.removed > 0 && t("echo.doneRemoved", { count: done.removed }),
+            done.iconsCopied > 0 && t("echo.doneIcons", { count: done.iconsCopied }),
+            done.iconsMissing > 0 && t("echo.doneMissing", { count: done.iconsMissing }),
+            done.iconsNote && t(`echo.note_${done.iconsNote}`),
+            t("echo.doneBackup"),
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        </p>
+      )}
+
       {comparison && (
         <div className="health">
           {stat(comparison.sourceCount, "inSource")}
@@ -218,6 +240,23 @@ export function EchoView({ headerExtra }: { headerExtra: ReactNode }) {
           />
         )}
       </div>
+
+      {comparison && source && target && (
+        <EchoApply
+          key={`${sourceId}/${targetId}/${mode}`}
+          source={source}
+          target={target}
+          comparison={comparison}
+          mirror={mode === "mirror"}
+          match={match}
+          options={options}
+          onDone={(summary) => {
+            setDone(summary);
+            setRound((n) => n + 1);
+            onWritten();
+          }}
+        />
+      )}
     </main>
   );
 }

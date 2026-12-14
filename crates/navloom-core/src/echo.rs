@@ -1,4 +1,4 @@
-//! Echo : comparer les favoris d'une source et d'une cible. Lecture seule.
+//! Echo : comparer les favoris d'une source et d'une cible. Lecture seule ; l'écriture est dans `echo_write`.
 //!
 //! On compare par clé de racine (« bookmark_bar »…) et non par son nom, qui change d'un navigateur
 //! à l'autre. Les dossiers gérés par le navigateur (Speed Dial et Corbeille de Vivaldi) sont ignorés.
@@ -13,7 +13,7 @@ use crate::transfer::is_transferable;
 
 const ROOTS: [&str; 3] = ["bookmark_bar", "other", "synced"];
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Item {
     pub root: String,
     /// Dossiers traversés sous la racine.
@@ -41,7 +41,7 @@ pub struct Snapshot {
     layout: Vec<Node>,
 }
 
-fn is_browser_managed(node: &Value) -> bool {
+pub(crate) fn is_browser_managed(node: &Value) -> bool {
     node["type"] == "folder"
         && ["Speeddial", "Trash"]
             .iter()
@@ -155,7 +155,7 @@ pub fn merge_plan(source: &Snapshot, target: &Snapshot, mode: Match, options: Ur
 }
 
 /// Ce qu'une copie complète changerait : ici tout est comparé exactement.
-#[derive(Debug, Serialize)]
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MirrorPlan {
     pub to_add: Vec<Item>,
@@ -204,4 +204,18 @@ pub fn mirror_plan(source: &Snapshot, target: &Snapshot) -> MirrorPlan {
         folders_to_remove: target.folders.difference(&folders).count(),
         identical: same_roots && source.layout == target.layout && target.ignored == 0,
     }
+}
+
+/// La cible relue après une copie complète est-elle bien l'image de la source ?
+pub(crate) fn is_image_of(source: &Snapshot, after: &Snapshot) -> bool {
+    let plan = mirror_plan(source, after);
+    // Mêmes racines : même arbre, dans le même ordre. Sinon : mêmes favoris et mêmes dossiers.
+    let same_roots = source.bookmarks.iter().map(|b| &b.root).chain(source.folders.iter().map(|f| &f.0))
+        .all(|root| after.roots.contains(root));
+    after.ignored == 0
+        && plan.to_add.is_empty()
+        && plan.to_remove.is_empty()
+        && plan.folders_to_add == 0
+        && plan.folders_to_remove == 0
+        && (!same_roots || source.layout == after.layout)
 }
