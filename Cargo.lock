@@ -2034,6 +2034,8 @@ name = "navloom"
 version = "1.0.0"
 dependencies = [
  "navloom-core",
+ "objc2",
+ "objc2-foundation",
  "serde",
  "tauri",
  "tauri-build",

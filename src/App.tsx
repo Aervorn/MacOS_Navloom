@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getVersion } from "@tauri-apps/api/app";
 import { useTranslation } from "react-i18next";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { Archive, Copy, ImageOff, Library, Link2Off, Moon, Radio, Settings, Ship, Sun, Wrench } from "lucide-react";
+import { Archive, Copy, ImageOff, Info, Library, Link2Off, Moon, Radio, Settings, Ship, Sun, Wrench } from "lucide-react";
 import { EchoView } from "./features/echo/EchoView";
 import { BackupsView } from "./features/backups/BackupsView";
 import { FerryView } from "./features/ferry/FerryView";
@@ -58,6 +59,10 @@ export default function App() {
   const [counts, setCounts] = useState<Counts | null>(null);
   const [view, setView] = useState<Filter | "echo" | "ferry" | "backups">("all");
   const [revision, setRevision] = useState(0);
+  const [version, setVersion] = useState("");
+  useEffect(() => {
+    getVersion().then(setVersion, () => {});
+  }, []);
   // Le dernier filtre reste affiché sous Ferry : revenir aux favoris ne les relit pas.
   const [filter, setFilter] = useState<Filter>("all");
   const [appearance, setAppearance] = useState(initialAppearance);
@@ -99,8 +104,14 @@ export default function App() {
         <Nav icon={Radio} color="#f59e0b" label="Echo" selected={view === "echo"} onClick={() => setView("echo")} />
         <Nav icon={Ship} color="#818cf8" label="Ferry" count={tabCount} selected={view === "ferry"} onClick={() => setView("ferry")} />
         <div className="spacer" />
+        <div className="sidebar-separator" role="separator" />
         <Nav icon={Archive} label={t("nav.backups")} selected={view === "backups"} onClick={() => setView("backups")} />
         <Soon icon={Settings} label={t("nav.settings")} />
+        <div className="nav version">
+          <Info size={15} />
+          {t("nav.version")}
+          <span className="count">{version}</span>
+        </div>
         <div className="app-card">
           <span className="monogram">Nv</span>
           <div>

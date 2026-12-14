@@ -1,5 +1,8 @@
 //! Commandes Tauri : de simples relais vers `navloom-core`.
 
+mod window_frame;
+
+use tauri::Manager;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -265,6 +268,12 @@ async fn save_report(app: AppHandle, name: String, text: String) -> Result<(), S
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            if let Some(window) = app.get_webview_window("main") {
+                window_frame::remember(&window);
+            }
+            Ok(())
+        })
         .manage(LinkCancel::default())
         .manage(IconSearch::default())
         .invoke_handler(tauri::generate_handler![
