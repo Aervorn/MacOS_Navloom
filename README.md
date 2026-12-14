@@ -32,9 +32,9 @@ Navloom works with Chromium-based browsers (Chrome, Edge, Brave, Vivaldi, Operaâ
   <img src="docs/screenshots/home.png" width="800" alt="Navloom home screen" />
 </p>
 
-| FaviconSync | Twins | Ghosts |
+| Icons | Duplicates | Dead links |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/faviconsync.png" width="260" alt="FaviconSync" /> | <img src="docs/screenshots/twins.png" width="260" alt="Twins" /> | <img src="docs/screenshots/ghosts.png" width="260" alt="Ghosts" /> |
+| <img src="docs/screenshots/faviconsync.png" width="260" alt="Icons" /> | <img src="docs/screenshots/twins.png" width="260" alt="Duplicates" /> | <img src="docs/screenshots/ghosts.png" width="260" alt="Dead links" /> |
 | **Echo** | **Ferry** | **Backups** |
 | <img src="docs/screenshots/echo.png" width="260" alt="Echo" /> | <img src="docs/screenshots/ferry.png" width="260" alt="Ferry" /> | <img src="docs/screenshots/backups.png" width="260" alt="Backups" /> |
 
