@@ -9,8 +9,7 @@
     "dead": "Liens morts",
     "backups": "Sauvegardes",
     "settings": "Réglages",
-    "version": "Version",
-    "preview": "Aperçu de la migration"
+    "version": "Version"
   },
   "ferry": {
     "refresh": "Lire les onglets",
@@ -334,6 +333,23 @@
     "cleaned_one": "{{count}} sauvegarde mise à la corbeille.",
     "cleaned_other": "{{count}} sauvegardes mises à la corbeille.",
     "nothing": "Rien à nettoyer.",
-    "hint": "Une sauvegarde est faite avant chaque écriture et chaque restauration. Elles sont comptées séparément pour chaque profil et chaque outil ; celles en trop vont à la corbeille."
+    "hint": "Une sauvegarde est faite avant chaque écriture et chaque restauration. Elles sont comptées séparément pour chaque profil et chaque outil ; celles en trop vont à la corbeille.",
+    "updates": "Mises à jour",
+    "version": "Version {{version}}",
+    "autoUpdate": "Rechercher automatiquement, une fois par jour"
+  },
+  "update": {
+    "check": "Rechercher les mises à jour",
+    "checking": "Recherche…",
+    "row": "Mise à jour {{version}}",
+    "available": "Navloom {{version}} est disponible",
+    "upToDate": "Navloom est à jour",
+    "error": "La mise à jour a échoué",
+    "restart": "L'app se relancera après l'installation.",
+    "install": "Installer",
+    "installing": "Installation…",
+    "later": "Plus tard",
+    "ok": "OK",
+    "disabled": "Désactivées dans les versions de test."
   }
 }

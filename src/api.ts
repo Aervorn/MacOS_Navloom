@@ -251,3 +251,7 @@ export const moveBackups = () => invoke<number>("backup_folder_move");
 export const openBackupFolder = () => invoke<void>("backup_folder_open");
 export const cleanBackups = () => invoke<number>("backups_clean");
 export const deleteBackup = (profileId: string, backupId: string) => invoke<void>("backup_delete", { profileId, backupId });
+
+export const updatesEnabled = () => invoke<boolean>("updates_enabled");
+export const checkUpdate = () => invoke<string | null>("update_check");
+export const installUpdate = () => invoke<void>("update_install");

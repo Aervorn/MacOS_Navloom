@@ -43,6 +43,9 @@ button { font: inherit; color: inherit; }
 .sidebar-separator { height: 1px; flex-shrink: 0; margin: 6px -10px 4px; background: var(--separator); }
 .nav.footer { color: var(--text-secondary); }
 .nav.footer.selected { color: var(--text); }
+button.nav.footer:disabled { opacity: 1; }
+button.nav.footer:not(:disabled):hover { background: var(--hover); color: var(--text); }
+.nav.footer.update { color: #60a5fa; font-weight: 600; }
 .nav.disabled { color: var(--text-tertiary); }
 .count { margin-left: auto; font-size: var(--text-s); font-weight: 400; color: var(--text-tertiary); }
 .app-card {

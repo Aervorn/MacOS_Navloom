@@ -1,5 +1,6 @@
 //! Commandes Tauri : de simples relais vers `navloom-core`.
 
+mod updates;
 mod window_frame;
 
 use tauri::Manager;
@@ -367,6 +368,7 @@ async fn save_report(app: AppHandle, name: String, text: String) -> Result<(), S
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             if let Some(window) = app.get_webview_window("main") {
                 window_frame::remember(&window);
@@ -408,7 +410,10 @@ pub fn run() {
             backup_folder_move,
             backup_folder_open,
             backups_clean,
-            backup_delete
+            backup_delete,
+            updates::updates_enabled,
+            updates::update_check,
+            updates::update_install
         ])
         .run(tauri::generate_context!())
         .expect("erreur au démarrage de Navloom");

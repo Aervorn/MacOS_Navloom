@@ -10,9 +10,12 @@ import {
   type SettingsState,
 } from "../../api";
 import { applyLanguage, savedLanguage, type AppearanceChoice, type LanguageChoice } from "../../preferences";
+import type { Updater } from "../../useUpdater";
 import { writeError } from "../../writeError";
 
 interface Props {
+  updater: Updater;
+  version: string;
   appearance: AppearanceChoice;
   onAppearance: (choice: AppearanceChoice) => void;
   headerExtra: ReactNode;
@@ -37,7 +40,7 @@ function NumberField({ value, onChange }: { value: number; onChange: (value: num
   );
 }
 
-export function SettingsView({ appearance, onAppearance, headerExtra }: Props) {
+export function SettingsView({ updater, version, appearance, onAppearance, headerExtra }: Props) {
   const { t } = useTranslation();
   const [language, setLanguage] = useState(savedLanguage);
   const [state, setState] = useState<SettingsState | null>(null);
@@ -111,6 +114,28 @@ export function SettingsView({ appearance, onAppearance, headerExtra }: Props) {
               t("settings.language"),
             )}
           </div>
+        </section>
+
+        <h2 className="label">{t("settings.updates")}</h2>
+        <section className="card">
+          <div className="setting">
+            <span className="row-text">
+              <span>{t("settings.version", { version })}</span>
+              {!updater.enabled && <span className="muted small">{t("update.disabled")}</span>}
+            </span>
+            <button className="button" disabled={!updater.enabled || updater.checking} onClick={updater.check}>
+              {t(updater.checking ? "update.checking" : "update.check")}
+            </button>
+          </div>
+          <label className="setting">
+            <span>{t("settings.autoUpdate")}</span>
+            <input
+              type="checkbox"
+              checked={updater.auto}
+              disabled={!updater.enabled}
+              onChange={(e) => updater.setAuto(e.target.checked)}
+            />
+          </label>
         </section>
 
         <h2 className="label">{t("nav.backups")}</h2>

@@ -19,12 +19,12 @@
 
 Navloom is a small toolbox to keep your browser bookmarks and tabs in shape on macOS.
 
-It brings back missing favicons, finds duplicates and dead links, copies bookmarks from one browser to another with their icons, and gathers the open tabs of all your browsers in one place to move them around. Everything happens on your Mac, in a native interface, with a backup before every change.
+It brings back missing favicons, finds duplicates and dead links, copies bookmarks from one browser to another with their icons, and gathers the open tabs of all your browsers in one place to move them around. Everything happens on your Mac, in a single window, with a backup before every change.
 
 Navloom works with Chromium-based browsers (Chrome, Edge, Brave, Vivaldi, Opera…) and is available in English and French.
 
 > [!NOTE]
-> **Built with AI assistance.** Navloom is my first macOS app, and I didn't know Swift or SwiftUI when I started. I wrote it together with Claude, Anthropic's AI assistant: I came up with the ideas, made the design and product decisions, tested every feature on my own browsers and reviewed the changes, while a large part of the code was written with Claude's help. I'd rather be upfront about it.
+> **Built with AI assistance.** Navloom is my first macOS app. It started in Swift and SwiftUI, which I didn't know, and is now built with Tauri, Rust and React. I wrote it together with Claude, Anthropic's AI assistant: I came up with the ideas, made the design and product decisions, tested every feature on my own browsers and reviewed the changes, while a large part of the code was written with Claude's help. I'd rather be upfront about it.
 
 ## 📸 Screenshots
 
@@ -40,34 +40,35 @@ Navloom works with Chromium-based browsers (Chrome, Edge, Brave, Vivaldi, Opera�
 
 ## ✨ Features
 
-### ⭐ FaviconSync — missing favicons
+Choose a browser profile in the sidebar: the first five views all work on its bookmarks.
 
-After switching browsers, importing bookmarks or a browser glitch, many bookmarks end up without an icon. FaviconSync finds the bookmarks of a profile that have no favicon, fetches the icons from the websites (`favicon.ico`, then the icons declared in the page) and writes them into the browser's icon database.
+### 📚 All bookmarks and To fix
 
-- The analysis changes nothing; you review the results before writing.
-- Results are sorted into three tabs: **fetched**, **no favicon** (the site really has none) and **failures** (timeout, server error…), with the reason for each.
+Browse and search the bookmarks of the profile, with their folders and icons. Selecting one shows its location and what's wrong with it. **To fix** gathers the bookmarks without an icon, the duplicates and the dead links.
+
+Deletions go through a **basket**: you add bookmarks from any view, review them, then delete them in one go. Navloom always keeps at least one copy of each address.
+
+### ⭐ No icon — missing favicons
+
+After switching browsers, importing bookmarks or a browser glitch, many bookmarks end up without an icon. Navloom fetches them from the websites (`favicon.ico`, then the icons declared in the page) and writes them into the browser's icon database.
+
+- The search changes nothing; you review the results (**found**, **no icon**, **failures**, with the reason) before writing.
 - A text report can be exported.
-- **Limitations:** the browser must be fully closed (Cmd + Q) to write. Some sites can't be reached without being signed in, or only declare their icon through JavaScript or SVG: those stay without an icon. Bookmarks pointing to devices on your local network require the *Local Network* permission.
+- **Limitations:** the browser must be fully closed (Cmd + Q) to write. Sites that require you to be signed in, or only declare their icon through JavaScript, stay without an icon. Bookmarks pointing to devices on your local network require the *Local Network* permission.
 
-### 🟦 Twins — duplicates
+### 🟦 Duplicates
 
-Twins groups the bookmarks that point to **exactly** the same URL and lets you delete the copies you check.
+Bookmarks that point to **exactly** the same URL are grouped together. **Keep 1 of each** puts all the other copies in the basket.
 
-- One copy of each group always stays unchecked: you can't delete all of them by mistake.
-- A shortcut keeps the first bookmark of each group and checks the others.
-- **Limitations:** the browser must be closed and its **bookmark sync turned off**, otherwise the browser would bring the deleted bookmarks back at its next launch (the steps for Vivaldi are on the app's Home screen). URLs that differ only slightly (`http`/`https`, `www`, trailing `/`) are *not* considered duplicates.
+- **Limitations:** URLs that differ only slightly (`http`/`https`, `www`, trailing `/`) are *not* considered duplicates.
 
-### 👻 Ghosts — dead links
+### 👻 Dead links
 
-Ghosts opens each bookmark to check whether its page still responds, and sorts the problems into three tabs:
+Navloom asks each page whether it still responds and sorts the problems into **Dead** (404/410, domain that no longer exists), **To check** (timeout, server error, invalid certificate…) and **Redirected** (to another site or to the home page). Open a page from its details to check it, then add it to the basket. A text report can be exported.
 
-- **Dead**: page not found (404/410) or domain that no longer exists;
-- **To check**: timeout, server error, invalid certificate… no conclusion possible;
-- **Redirected**: the page now leads to another site or to the home page.
+- **Limitations:** some sites answer “not found” to visitors who aren't signed in even though the page exists for you: always check before deleting.
 
-Double-click a result to open it in your browser, then delete the ones you check. A text report can be exported.
-
-- **Limitations:** the scan can run with the browser open, but deleting requires it to be closed with bookmark sync turned off (as for Twins). Some sites answer “not found” to visitors who aren't signed in even though the page exists for you: always check before deleting.
+**Deleting or writing** requires the browser to be closed. To delete bookmarks, its **bookmark sync** must also be off, otherwise the browser would bring them back.
 
 ### 📡 Echo — copy bookmarks between browsers
 
@@ -82,23 +83,23 @@ Browsers import each other's bookmarks, but often lose or damage their icons. Ec
 
 Ferry gathers the open tabs of all your running browsers in a single list, grouped by browser, window, profile and workspace (Opera and Vivaldi), with search and a text export.
 
-- Check tabs, workspaces or whole windows to reopen them in another browser, keeping the window layout (or in a single window).
+- Check tabs, workspaces or whole windows to reopen them in another browser, in the same number of windows or in a single one.
 - Optionally, the original tabs are closed afterwards, **only** once their copy has been found in the target.
 - Private windows are hidden by default and can be reopened in private browsing.
 - **Limitations:** workspaces can't be recreated in the target: each one arrives in its own window. Opera refuses to close tabs that belong to a workspace other than the one shown: they are copied but stay open. The first time, macOS asks you to allow Navloom to control each browser.
 
 ### 💾 Backups
 
-Every write is preceded by a backup of the browser file it modifies (the `Bookmarks` file and/or the `Favicons` database). The **Backups** screen lists them by tool and restores any of them in one click (the current state is itself backed up first).
+Every write is preceded by a backup of the browser file it modifies (the `Bookmarks` file and/or the `Favicons` database). The **Backups** screen lists them and restores any of them (the current state is itself backed up first).
 
 - Default location: `~/Library/Application Support/Navloom/Backups` (can be changed in Settings).
-- Old backups can be cleaned up automatically (by default, the last 10 “before write” and 5 “before restore” are kept, per profile and per tool). Extra backups go to the Trash, they aren't deleted permanently.
+- Old backups can be cleaned up, automatically if you want (by default the last 10 “before write” and 5 “before restore” are kept, per profile and per tool). Extra backups go to the Trash, they aren't deleted permanently.
 
 ## 🧩 Compatibility
 
 **macOS 14.6 (Sonoma) or later**, on Apple Silicon and Intel Macs.
 
-| Browser | FaviconSync | Twins | Ghosts | Echo | Ferry |
+| Browser | Icons | Duplicates | Dead links | Echo | Ferry |
 |---|:---:|:---:|:---:|:---:|:---:|
 | Google Chrome · Beta · Canary | ✅ | ✅ ¹ | ✅ ¹ | ✅ | ✅ |
 | Microsoft Edge · Beta · Dev · Canary | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -110,7 +111,7 @@ Every write is preceded by a backup of the browser file it modifies (the `Bookma
 | Safari | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Firefox (and Zen, LibreWolf…) | ❌ | ❌ | ❌ | ❌ | ❌ |
 
-1. Bookmarks saved **in your Google Account** are shown (with a cloud icon) but can't be deleted from Navloom: Chrome would restore them from its servers. Delete them in Chrome itself.
+1. Bookmarks saved **in your Google Account** are shown (marked as account bookmarks) but can't be deleted from Navloom: Chrome would restore them from its servers. Delete them in Chrome itself.
 2. Workspaces are read and shown.
 3. Tabs from a workspace other than the one shown can be copied but not closed (Opera refuses).
 4. Chromium only appears once it has at least one bookmark (before that, it has no bookmarks file).
@@ -123,13 +124,13 @@ Every write is preceded by a backup of the browser file it modifies (the `Bookma
 |---|---|---|
 | **Full Disk Access** | On recent macOS versions, Chrome, Edge and Brave (stable versions) protect their data folder. Without this access, they don't appear in Navloom. Other browsers don't need it. | At first launch, if one of these browsers is installed. Navloom explains how to grant it. |
 | **Automation** (control of each browser) | Ferry reads the open tabs and opens new ones through AppleScript. | The first time Ferry reads or opens tabs in a given browser. |
-| **Local Network** | FaviconSync and Ghosts need it to reach bookmarks pointing to devices on your network (router, NAS…). | When such a bookmark is checked. |
+| **Local Network** | The icon search and the dead link check need it to reach bookmarks pointing to devices on your network (router, NAS…). | When such a bookmark is checked. |
 
 To grant Full Disk Access: **System Settings › Privacy & Security › Full Disk Access**, add Navloom with the **+** button, turn it on, then relaunch Navloom.
 
 ## 🔒 Privacy
 
-Navloom collects nothing and sends nothing about you. There is no account, no analytics and no tracking. The only network requests are those of FaviconSync and Ghosts, sent directly to the websites of your own bookmarks to fetch their icons or check that they respond, and the daily update check, which only downloads the list of versions from GitHub (it can be turned off in **Settings › Updates**). Navloom only reads your bookmarks, your icons and a few browser settings (profile names, sync status).
+Navloom collects nothing and sends nothing about you. There is no account, no analytics and no tracking. The only network requests are those of the icon search and the dead link check, sent directly to the websites of your own bookmarks to fetch their icons or check that they respond, and the daily update check, which only downloads the list of versions from GitHub (it can be turned off in **Settings**). Navloom only reads your bookmarks, your icons and a few browser settings (profile names, sync status).
 
 ## 📥 Installation
 
@@ -152,13 +153,20 @@ Navloom collects nothing and sends nothing about you. There is no account, no an
 
 ## 🔄 Updating
 
-Since version 0.2.0, Navloom updates itself: it checks for a new version once a day and offers to install it (or use **Navloom › Check for Updates…**). Updates are signed, and Navloom refuses any file that wasn't signed by the author. Automatic checking and installing can be turned off in **Settings › Updates**.
+Navloom checks for a new version once a day; when there is one, the version line at the bottom of the sidebar turns into an update button. Nothing is installed without your confirmation. You can also check by hand, or turn the daily check off, in **Settings**. Updates are signed, and Navloom refuses any file that wasn't signed by the author.
 
-Coming from 0.1.x? Download the new DMG from the [releases page](https://github.com/Aervorn/MacOS_Navloom/releases) one last time and replace the app in your Applications folder.
+Coming from 0.2.0? Accept the update offered by the app. Coming from 0.1.x? Download the new DMG from the [releases page](https://github.com/Aervorn/MacOS_Navloom/releases) and replace the app in your Applications folder.
 
-Your permissions (Full Disk Access, Automation) are kept from one version to the next, because every version is signed with the same certificate. Your settings and backups are kept too.
+Your permissions and backups are kept from one version to the next.
 
 ## 📝 Changelog
+
+### 0.3.0
+- Navloom has been rebuilt with Tauri, Rust and React, with a new interface, light or dark.
+- The bookmark tools are now views of a single library: **All bookmarks**, **To fix**, **No icon**, **Duplicates** and **Dead links**, with details for each bookmark.
+- Deletions from any view are collected in a basket and done in one go.
+- The browser profile is chosen once, in the sidebar, with browser icons in the lists.
+- **After updating, check your Settings:** they start from the defaults again. If you used your own backup folder, choose it again.
 
 ### 0.2.0
 - Automatic updates with [Sparkle](https://sparkle-project.org): Navloom checks for a new version once a day and offers to install it (**Navloom › Check for Updates…**, options in **Settings › Updates**).
@@ -172,19 +180,20 @@ Your permissions (Full Disk Access, Automation) are kept from one version to the
 
 ## 🛠️ Building from source
 
-Requirements: a recent version of Xcode (the project uses the Xcode 27 format) and macOS 14.6 or later.
+Requirements: macOS 14.6 or later, the Xcode command line tools, [Rust](https://rustup.rs), [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io).
 
 ```bash
 git clone https://github.com/Aervorn/MacOS_Navloom.git
 cd MacOS_Navloom
-open Navloom.xcodeproj
+pnpm install
+pnpm tauri dev      # run the app
+pnpm tauri build    # build it
+cargo test --workspace
 ```
 
-Choose the **Navloom** scheme and **My Mac**, then **Product › Run** (⌘R). Tests run with **Product › Test** (⌘U).
+The engine lives in `crates/navloom-core` (no interface code), the app in `src-tauri` and the interface in `src`.
 
-The project is signed with the author's certificate, which you don't have: in the target's **Build Settings**, set **Code Signing Identity** to **Sign to Run Locally** (or to your own certificate).
-
-To build a DMG like the published ones, `scripts/make-dmg.sh` archives the app, checks its signature and creates the disk image. It needs [create-dmg](https://github.com/create-dmg/create-dmg) (`brew install create-dmg`) and a signing certificate, whose name is set at the top of the script. It also signs the DMG for Sparkle and rewrites `appcast.xml`, which needs the EdDSA key set up once by `scripts/sparkle-keys.sh` (the private key stays in your keychain).
+`scripts/make-dmg.sh` builds the published releases. It needs the author's signing certificate and update keys, so it only works on the author's Mac.
 
 ## 🤝 Contributing & issues
 
@@ -192,7 +201,7 @@ Bug reports, ideas and pull requests are welcome!
 
 - **Found a bug?** [Open an issue](https://github.com/Aervorn/MacOS_Navloom/issues/new) with your macOS version, the browser concerned, what you did and what happened. An exported report or a screenshot helps a lot.
 - **An idea or a browser to support?** Open an issue to discuss it first.
-- **A pull request?** Keep it focused on one change, make sure the tests pass (⌘U), and add the French translation of any new text in `Localizable.xcstrings`.
+- **A pull request?** Keep it focused on one change, make sure the tests pass (`cargo test --workspace`), and add any new text to both `src/locales/en.json` and `fr.json`.
 
 ## ⚠️ Disclaimer
 

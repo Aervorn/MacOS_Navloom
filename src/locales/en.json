@@ -9,8 +9,7 @@
     "dead": "Dead links",
     "backups": "Backups",
     "settings": "Settings",
-    "version": "Version",
-    "preview": "Migration preview"
+    "version": "Version"
   },
   "ferry": {
     "refresh": "Read the tabs",
@@ -334,6 +333,23 @@
     "cleaned_one": "{{count}} backup moved to the Trash.",
     "cleaned_other": "{{count}} backups moved to the Trash.",
     "nothing": "Nothing to clean up.",
-    "hint": "A backup is made before every write and every restore. They are counted separately for each profile and tool; extra ones go to the Trash."
+    "hint": "A backup is made before every write and every restore. They are counted separately for each profile and tool; extra ones go to the Trash.",
+    "updates": "Updates",
+    "version": "Version {{version}}",
+    "autoUpdate": "Check automatically, once a day"
+  },
+  "update": {
+    "check": "Check for updates",
+    "checking": "Checking…",
+    "row": "Update {{version}}",
+    "available": "Navloom {{version}} is available",
+    "upToDate": "Navloom is up to date",
+    "error": "The update failed",
+    "restart": "The app will restart after installing.",
+    "install": "Install",
+    "installing": "Installing…",
+    "later": "Later",
+    "ok": "OK",
+    "disabled": "Turned off in test builds."
   }
 }

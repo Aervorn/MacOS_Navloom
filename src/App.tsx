@@ -7,6 +7,8 @@ import { BackupsView } from "./features/backups/BackupsView";
 import { FerryView } from "./features/ferry/FerryView";
 import { SettingsView } from "./features/settings/SettingsView";
 import { filterColors } from "./filterColors";
+import { UpdateDialog } from "./UpdateDialog";
+import { useUpdater } from "./useUpdater";
 import { applyAppearance, savedAppearance, type AppearanceChoice } from "./preferences";
 import { LibraryView, type Counts, type Filter } from "./features/library/LibraryView";
 
@@ -38,6 +40,18 @@ export default function App() {
   const [view, setView] = useState<Filter | "echo" | "ferry" | "backups" | "settings">("all");
   const [revision, setRevision] = useState(0);
   const [version, setVersion] = useState("");
+  const updater = useUpdater();
+  // ⌘, ouvre les Réglages, comme dans la version Swift.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey && e.key === ",") {
+        e.preventDefault();
+        setView("settings");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const [profileSlot, setProfileSlot] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     getVersion().then(setVersion, () => {});
@@ -89,18 +103,20 @@ export default function App() {
         <div className="sidebar-separator" role="separator" />
         <Nav footer icon={Archive} label={t("nav.backups")} selected={view === "backups"} onClick={() => setView("backups")} />
         <Nav footer icon={Settings} label={t("nav.settings")} selected={view === "settings"} onClick={() => setView("settings")} />
-        <div className="nav footer">
+        <button
+          className={updater.version ? "nav footer update" : "nav footer"}
+          disabled={!updater.enabled || updater.checking}
+          title={t(updater.enabled ? "update.check" : "update.disabled")}
+          onClick={updater.version ? updater.open : updater.check}
+        >
           <RefreshCw size={15} strokeWidth={1.75} />
-          {t("nav.version")}
+          {updater.version
+            ? t("update.row", { version: updater.version })
+            : updater.checking
+              ? t("update.checking")
+              : t("nav.version")}
           <span className="count">{version}</span>
-        </div>
-        <div className="app-card">
-          <span className="monogram">Nv</span>
-          <div>
-            <strong>Navloom</strong>
-            <div className="muted small">{t("nav.preview")}</div>
-          </div>
-        </div>
+        </button>
       </nav>
 
       {/* Les deux écrans restent montés : on retrouve ses cases cochées en revenant. */}
@@ -111,8 +127,9 @@ export default function App() {
         <FerryView onCount={setTabCount} headerExtra={themeButton} />
       </div>
       {view === "echo" && <EchoView headerExtra={themeButton} onWritten={() => setRevision((n) => n + 1)} />}
-      {view === "settings" && <SettingsView appearance={appearance} onAppearance={chooseAppearance} headerExtra={themeButton} />}
+      {view === "settings" && <SettingsView updater={updater} version={version} appearance={appearance} onAppearance={chooseAppearance} headerExtra={themeButton} />}
       {view === "backups" && <BackupsView headerExtra={themeButton} onRestored={() => setRevision((n) => n + 1)} />}
+      <UpdateDialog updater={updater} />
     </div>
   );
 }
