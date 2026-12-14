@@ -85,7 +85,36 @@ export function runTransfer(request: TransferRequest, progress: (done: number) =
   return invoke<Summary>("ferry_transfer", { request, onProgress });
 }
 export const readFavicons = (browserId: string, urls: string[]) =>
-  invoke<Record<string, string>>("ferry_favicons", { browserId, urls });
+  invoke<Record<string, string>>("page_icons", { browserId, urls });
 export const openTab = (browserId: string, url: string) => invoke<void>("ferry_open", { browserId, url });
 export const openAutomationSettings = () => invoke<void>("open_automation_settings");
 export const saveReport = (name: string, text: string) => invoke<void>("save_report", { name, text });
+
+export interface ProfileRef {
+  id: string;
+  browserId: string;
+  browserName: string;
+  profileName: string;
+}
+
+export interface Entry {
+  name: string;
+  url: string;
+  folder: string;
+  nodeId: string;
+  source: "local" | "account";
+  web: boolean;
+  hasIcon: boolean | null;
+  copies: number;
+}
+
+export interface Library {
+  entries: Entry[];
+  sync: "enabled" | "disabled" | "unknown";
+  accountHidden: boolean;
+}
+
+export const readSources = () => invoke<{ profiles: ProfileRef[]; blocked: string[] }>("library_sources");
+export const readLibrary = (profileId: string) => invoke<Library>("library_read", { profileId });
+export const openDiskAccessSettings = () => invoke<void>("open_disk_access_settings");
+export const relaunch = () => invoke<void>("relaunch");

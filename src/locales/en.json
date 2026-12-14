@@ -90,5 +90,32 @@
     "title": "Navloom · Ferry — open tabs",
     "noPrivate": "Private browsing windows not included.",
     "file": "ferry-tabs.txt"
+  },
+  "library": {
+    "search": "Search bookmarks",
+    "profile": "Browser profile",
+    "refresh": "Refresh",
+    "count_one": "{{count}} bookmark",
+    "count_other": "{{count}} bookmarks",
+    "noFolder": "No folder",
+    "account": "Account",
+    "details": "Bookmark details",
+    "close": "Close",
+    "location": "Location",
+    "diagnosis": "Diagnosis",
+    "missingIcon": "No icon in the browser",
+    "copies_one": "{{count}} bookmark on this URL",
+    "copies_other": "{{count}} bookmarks on this exact URL",
+    "accountReadOnly": "Saved in the Google account: read-only",
+    "nothing": "Nothing to report",
+    "otherCopies": "Other copies",
+    "blocked": "macOS blocks access to {{names}}. Turn on Full Disk Access for Navloom, then relaunch.",
+    "relaunch": "Relaunch",
+    "syncOn": "Bookmark sync is on",
+    "accountHidden": "Account bookmarks are turned off in Chrome: not shown.",
+    "noProfile": "No browser profile with bookmarks was found.",
+    "noMatch": "No bookmark matches your search.",
+    "empty": "Nothing here.",
+    "noIconChip": "No icon"
   }
 }

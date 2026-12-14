@@ -56,6 +56,14 @@ fn query(db: &Connection, filter: &str, value: &str) -> Option<Vec<u8>> {
     best(rows.filter_map(Result::ok).collect())
 }
 
+/// Les pages qui ont une icône (URL exacte). `None` si la base est absente ou illisible.
+pub fn pages_with_icon(database: &Path) -> Option<HashSet<String>> {
+    let db = open(database)?;
+    let mut statement = db.prepare("SELECT page_url FROM icon_mapping").ok()?;
+    let rows = statement.query_map([], |row| row.get(0)).ok()?;
+    rows.collect::<Result<_, _>>().ok()
+}
+
 /// L'URL exacte d'abord, sinon n'importe quelle page du même site.
 pub fn load_from(databases: &[PathBuf], urls: &[String]) -> HashMap<String, Vec<u8>> {
     let connections: Vec<Connection> = databases.iter().filter_map(|p| open(p)).collect();

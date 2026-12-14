@@ -4,6 +4,7 @@ use std::collections::HashMap;
 
 use navloom_core::browsers::KNOWN;
 use navloom_core::favicons;
+use navloom_core::library::{self, Library, Sources};
 use navloom_core::tabs::{self, BrowserTabs};
 use navloom_core::transfer::{self, Plan, Request, Summary};
 use serde::Serialize;
@@ -52,7 +53,7 @@ async fn ferry_transfer(request: Request, on_progress: Channel<usize>) -> Result
 }
 
 #[tauri::command]
-async fn ferry_favicons(browser_id: String, urls: Vec<String>) -> Result<HashMap<String, String>, String> {
+async fn page_icons(browser_id: String, urls: Vec<String>) -> Result<HashMap<String, String>, String> {
     background(move || Ok(favicons::load(&browser_id, &urls))).await
 }
 
@@ -80,6 +81,29 @@ fn open(args: &[&str]) -> Result<(), String> {
     status.success().then_some(()).ok_or_else(|| "open".to_string())
 }
 
+#[tauri::command]
+async fn library_sources() -> Result<Sources, String> {
+    background(|| Ok(library::sources())).await
+}
+
+/// Lecture seule : aucun fichier du navigateur n'est modifié.
+#[tauri::command]
+async fn library_read(profile_id: String) -> Result<Library, String> {
+    background(move || library::read(&profile_id)).await
+}
+
+/// Réglages Système › Confidentialité et sécurité › Accès complet au disque.
+#[tauri::command]
+async fn open_disk_access_settings() -> Result<(), String> {
+    background(|| open(&["x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"])).await
+}
+
+/// L'autorisation n'est prise en compte qu'au démarrage.
+#[tauri::command]
+fn relaunch(app: AppHandle) {
+    app.restart();
+}
+
 /// Demande où enregistrer, puis écrit le texte. Annuler ne fait rien.
 #[tauri::command]
 async fn save_report(app: AppHandle, name: String, text: String) -> Result<(), String> {
@@ -101,10 +125,14 @@ pub fn run() {
             ferry_targets,
             ferry_plan,
             ferry_transfer,
-            ferry_favicons,
+            page_icons,
             ferry_open,
             open_automation_settings,
-            save_report
+            save_report,
+            library_sources,
+            library_read,
+            open_disk_access_settings,
+            relaunch
         ])
         .run(tauri::generate_context!())
         .expect("erreur au démarrage de Navloom");

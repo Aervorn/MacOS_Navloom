@@ -1,0 +1,124 @@
+//! La liste des favoris d'un profil avec son diagnostic : icône manquante, doublons, origine.
+
+use std::collections::{HashMap, HashSet};
+use std::fs;
+use std::io::ErrorKind;
+use std::path::{Path, PathBuf};
+
+use serde::Serialize;
+
+use crate::bookmarks::{self, Source};
+use crate::browsers::{Browser, KNOWN};
+use crate::sync::{self, SyncStatus};
+use crate::transfer::is_transferable;
+use crate::{favicons, profiles};
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProfileRef {
+    /// « navigateur/dossier », ex. « vivaldi/Default ».
+    pub id: String,
+    pub browser_id: &'static str,
+    pub browser_name: &'static str,
+    pub profile_name: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Sources {
+    pub profiles: Vec<ProfileRef>,
+    /// Navigateurs dont macOS interdit le dossier (Accès complet au disque manquant).
+    pub blocked: Vec<&'static str>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Entry {
+    pub name: String,
+    pub url: String,
+    pub folder: String,
+    pub node_id: String,
+    pub source: Source,
+    pub web: bool,
+    /// Absent : page non web, ou base d'icônes illisible.
+    pub has_icon: Option<bool>,
+    /// Nombre de favoris qui pointent exactement sur cette URL (lui compris).
+    pub copies: usize,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Library {
+    pub entries: Vec<Entry>,
+    pub sync: SyncStatus,
+    pub account_hidden: bool,
+}
+
+fn data_folder(browser: &Browser) -> Option<PathBuf> {
+    Some(PathBuf::from(std::env::var_os("HOME")?).join("Library/Application Support").join(browser.support_folder))
+}
+
+/// Profils qui ont des favoris, et navigateurs bloqués par macOS.
+pub fn sources() -> Sources {
+    let mut result = Sources { profiles: Vec::new(), blocked: Vec::new() };
+    for browser in KNOWN {
+        let Some(root) = data_folder(browser) else { continue };
+        if fs::read_dir(&root).is_err_and(|e| e.kind() == ErrorKind::PermissionDenied) {
+            result.blocked.push(browser.name);
+            continue;
+        }
+        for profile in profiles::all(browser) {
+            let has = |file: &str| profile.directory.join(file).exists();
+            if !has("Bookmarks") && !has("AccountBookmarks") {
+                continue;
+            }
+            let Some(folder) = profile.directory.file_name().and_then(|f| f.to_str()) else { continue };
+            result.profiles.push(ProfileRef {
+                id: format!("{}/{folder}", browser.id),
+                browser_id: browser.id,
+                browser_name: browser.name,
+                profile_name: profile.name,
+            });
+        }
+    }
+    result
+}
+
+/// Diagnostic d'un dossier de profil.
+pub fn read_directory(browser_id: &str, directory: &Path) -> Result<Library, String> {
+    let (all, account_hidden) = bookmarks::read_profile(directory)?;
+    let known: Option<HashSet<String>> = favicons::pages_with_icon(&directory.join("Favicons"));
+    let mut copies: HashMap<&str, usize> = HashMap::new();
+    for bookmark in &all {
+        *copies.entry(&bookmark.url).or_default() += 1;
+    }
+    let entries = all
+        .iter()
+        .map(|b| {
+            let web = is_transferable(&b.url);
+            Entry {
+                name: b.name.clone(),
+                url: b.url.clone(),
+                folder: b.folder.clone(),
+                node_id: b.node_id.clone(),
+                source: b.source,
+                web,
+                has_icon: known.as_ref().filter(|_| web).map(|pages| pages.contains(&b.url)),
+                copies: copies[b.url.as_str()],
+            }
+        })
+        .collect();
+    let sync = fs::read(directory.join("Preferences"))
+        .map_or(SyncStatus::Unknown, |p| sync::detect(browser_id, &p));
+    Ok(Library { entries, sync, account_hidden })
+}
+
+/// `id` vient de l'interface : seul un profil réellement trouvé est lu.
+pub fn read(id: &str) -> Result<Library, String> {
+    let (browser_id, folder) = id.split_once('/').ok_or("profil inconnu")?;
+    let browser = KNOWN.iter().find(|b| b.id == browser_id).ok_or("profil inconnu")?;
+    let profile = profiles::all(browser)
+        .into_iter()
+        .find(|p| p.directory.file_name().is_some_and(|f| f == folder))
+        .ok_or("profil inconnu")?;
+    read_directory(browser.id, &profile.directory)
+}

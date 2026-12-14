@@ -90,5 +90,32 @@
     "title": "Navloom · Ferry — onglets ouverts",
     "noPrivate": "Fenêtres de navigation privée non incluses.",
     "file": "onglets-ferry.txt"
+  },
+  "library": {
+    "search": "Rechercher un favori",
+    "profile": "Profil de navigateur",
+    "refresh": "Actualiser",
+    "count_one": "{{count}} favori",
+    "count_other": "{{count}} favoris",
+    "noFolder": "Sans dossier",
+    "account": "Compte",
+    "details": "Détail du favori",
+    "close": "Fermer",
+    "location": "Emplacement",
+    "diagnosis": "Diagnostic",
+    "missingIcon": "Pas d'icône dans le navigateur",
+    "copies_one": "{{count}} favori sur cette URL",
+    "copies_other": "{{count}} favoris sur cette URL exacte",
+    "accountReadOnly": "Enregistré dans le compte Google : lecture seule",
+    "nothing": "Rien à signaler",
+    "otherCopies": "Autres copies",
+    "blocked": "macOS bloque l'accès à {{names}}. Active l'Accès complet au disque pour Navloom, puis relance-le.",
+    "relaunch": "Relancer",
+    "syncOn": "Synchro des favoris active",
+    "accountHidden": "Favoris du compte désactivés dans Chrome : non affichés.",
+    "noProfile": "Aucun profil de navigateur avec des favoris n'a été trouvé.",
+    "noMatch": "Aucun favori ne correspond à ta recherche.",
+    "empty": "Rien ici.",
+    "noIconChip": "Sans icône"
   }
 }
