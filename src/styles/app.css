@@ -202,3 +202,11 @@ button.nav.selected { background: var(--selected); }
 .segmented { display: flex; gap: 2px; padding: 2px; background: var(--chip-bg); border-radius: var(--radius-m); }
 .segmented button { padding: 4px 12px; border: none; border-radius: var(--radius-s); background: none; }
 .segmented button.selected { background: var(--bg-elevated); box-shadow: var(--shadow-segment); font-weight: 600; }
+.banner.done { padding: 10px 14px; border-radius: var(--radius-m); background: var(--chip-bg); }
+.chip.removing { background: #c4161c; color: var(--on-accent); }
+.removals { max-height: 180px; overflow: auto; margin: 12px 0; padding: 0; list-style: none; }
+.removals li { display: flex; flex-direction: column; padding: 4px 0; border-bottom: 1px solid var(--separator); }
+.backups { flex: 1; overflow: auto; }
+.backup { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--separator); }
+.actions { flex-wrap: wrap; }
+.backup .row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }

@@ -6,8 +6,9 @@ use std::sync::Arc;
 
 use navloom_core::browsers::KNOWN;
 use navloom_core::favicons;
-use navloom_core::library::{self, Library, Sources};
+use navloom_core::library::{self, CountedBackup, Library, Sources, WriteStatus};
 use navloom_core::links::{self, Progress, Report};
+use navloom_core::write::Removal;
 use navloom_core::tabs::{self, BrowserTabs};
 use navloom_core::transfer::{self, Plan, Request, Summary};
 use serde::Serialize;
@@ -95,6 +96,36 @@ async fn library_read(profile_id: String) -> Result<Library, String> {
     background(move || library::read(&profile_id)).await
 }
 
+#[tauri::command]
+async fn write_status(profile_id: String) -> Result<WriteStatus, String> {
+    background(move || library::write_status(&profile_id)).await
+}
+
+/// Supprime des favoris (sauvegarde d'abord) ; retourne le nom de la sauvegarde.
+#[tauri::command]
+async fn bookmarks_remove(profile_id: String, removals: Vec<Removal>) -> Result<String, String> {
+    background(move || library::remove(&profile_id, &removals)).await
+}
+
+#[tauri::command]
+async fn backups_list(profile_id: String) -> Result<Vec<CountedBackup>, String> {
+    background(move || library::list_backups(&profile_id)).await
+}
+
+#[tauri::command]
+async fn backup_restore(profile_id: String, backup_id: String) -> Result<(), String> {
+    background(move || library::restore(&profile_id, &backup_id)).await
+}
+
+#[tauri::command]
+async fn backup_reveal(profile_id: String, backup_id: String) -> Result<(), String> {
+    background(move || {
+        let path = library::backup_path(&profile_id, &backup_id)?;
+        open(&["-R", &path.to_string_lossy()])
+    })
+    .await
+}
+
 /// Demande d'arrêt de la vérification en cours.
 #[derive(Default)]
 struct LinkCancel(Arc<AtomicBool>);
@@ -163,7 +194,12 @@ pub fn run() {
             open_disk_access_settings,
             relaunch,
             links_check,
-            links_cancel
+            links_cancel,
+            write_status,
+            bookmarks_remove,
+            backups_list,
+            backup_restore,
+            backup_reveal
         ])
         .run(tauri::generate_context!())
         .expect("erreur au démarrage de Navloom");

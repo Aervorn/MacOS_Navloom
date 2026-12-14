@@ -64,6 +64,11 @@ pub fn pages_with_icon(database: &Path) -> Option<HashSet<String>> {
     rows.collect::<Result<_, _>>().ok()
 }
 
+/// Nombre de pages associées à une icône.
+pub fn count(database: &Path) -> Option<usize> {
+    pages_with_icon(database).map(|pages| pages.len())
+}
+
 /// L'URL exacte d'abord, sinon n'importe quelle page du même site.
 pub fn load_from(databases: &[PathBuf], urls: &[String]) -> HashMap<String, Vec<u8>> {
     let connections: Vec<Connection> = databases.iter().filter_map(|p| open(p)).collect();

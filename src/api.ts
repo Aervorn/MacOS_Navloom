@@ -141,5 +141,34 @@ export function checkLinks(profileId: string, progress: (p: LinkProgress) => voi
 }
 
 export const cancelLinks = () => invoke<void>("links_cancel");
+export type Why = "duplicate" | "dead" | "checked";
+
+export interface Removal {
+  nodeId: string;
+  url: string;
+  why: Why;
+}
+
+export interface WriteStatus {
+  running: boolean;
+  sync: "enabled" | "disabled" | "unknown";
+}
+
+export interface Backup {
+  id: string;
+  category: "bookmarks" | "favicons";
+  tool: string | null;
+  beforeRestore: boolean;
+  date: number;
+  size: number;
+  count: number | null;
+}
+
+export const readWriteStatus = (profileId: string) => invoke<WriteStatus>("write_status", { profileId });
+export const removeBookmarks = (profileId: string, removals: Removal[]) =>
+  invoke<string>("bookmarks_remove", { profileId, removals });
+export const listBackups = (profileId: string) => invoke<Backup[]>("backups_list", { profileId });
+export const restoreBackup = (profileId: string, backupId: string) => invoke<void>("backup_restore", { profileId, backupId });
+export const revealBackup = (profileId: string, backupId: string) => invoke<void>("backup_reveal", { profileId, backupId });
 export const openDiskAccessSettings = () => invoke<void>("open_disk_access_settings");
 export const relaunch = () => invoke<void>("relaunch");

@@ -1,4 +1,4 @@
-import { Check, Copy, ExternalLink, Globe, X } from "lucide-react";
+import { Check, Copy, ExternalLink, Globe, Trash2, Undo2, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { openTab } from "../../api";
@@ -11,12 +11,15 @@ interface Props {
   copies: Row[];
   browserId: string;
   icon?: string;
+  inBasket: boolean;
+  /** Absent : ce favori ne peut pas être supprimé d'ici. */
+  onBasket?: () => void;
   onClose: () => void;
   onError: (message: string) => void;
 }
 
 /** Le panneau de droite : où est le favori, ce qui cloche, et les actions possibles. */
-export function Inspector({ row, copies, browserId, icon, onClose, onError }: Props) {
+export function Inspector({ row, copies, browserId, icon, inBasket, onBasket, onClose, onError }: Props) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState<string | null>(null);
 
@@ -56,6 +59,12 @@ export function Inspector({ row, copies, browserId, icon, onClose, onError }: Pr
           {copied === row.url ? <Check size={14} /> : <Copy size={14} />}
           {t("ferry.copy")}
         </button>
+        {onBasket && (
+          <button className="button with-icon" onClick={onBasket}>
+            {inBasket ? <Undo2 size={14} /> : <Trash2 size={14} />}
+            {t(inBasket ? "basket.remove" : "basket.add")}
+          </button>
+        )}
       </div>
 
       <h4>{t("library.location")}</h4>

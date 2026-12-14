@@ -1,0 +1,136 @@
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { listBackups, readSources, restoreBackup, revealBackup, type Backup, type ProfileRef } from "../../api";
+import { useWriteStatus } from "../../useWriteStatus";
+import { writeError } from "../../writeError";
+
+const tools: Record<string, string> = { faviconsync: "FaviconSync", twins: "Twins", ghosts: "Ghosts", echo: "Echo" };
+
+/** Les sauvegardes d'un profil, avec restauration. */
+export function BackupsView({ headerExtra, onRestored }: { headerExtra: ReactNode; onRestored: () => void }) {
+  const { t, i18n } = useTranslation();
+  const [profiles, setProfiles] = useState<ProfileRef[]>([]);
+  const [profileId, setProfileId] = useState("");
+  const [backups, setBackups] = useState<Backup[] | null>(null);
+  const [pending, setPending] = useState<Backup | null>(null);
+  const [writing, setWriting] = useState(false);
+  const [restored, setRestored] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const status = useWriteStatus(pending ? profileId : null);
+
+  useEffect(() => {
+    readSources().then(
+      (sources) => {
+        setProfiles(sources.profiles);
+        const last = localStorage.getItem("profile");
+        setProfileId(sources.profiles.find((p) => p.id === last)?.id ?? sources.profiles[0]?.id ?? "");
+      },
+      (e) => setError(String(e)),
+    );
+  }, []);
+
+  const reload = useCallback(() => {
+    if (!profileId) return;
+    listBackups(profileId).then(setBackups, (e) => setError(writeError(e, t)));
+  }, [profileId, t]);
+  useEffect(reload, [reload]);
+
+  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "medium" });
+  const blocked = status?.running
+    ? "write.running"
+    : pending?.category === "bookmarks" && status?.sync === "enabled"
+      ? "write.sync"
+      : null;
+  const toolName = (b: Backup) => (b.tool ? (tools[b.tool] ?? t("backups.cleanup")) : t("backups.old"));
+  const content = (b: Backup) =>
+    b.count === null ? t("backups.unreadable") : t(`backups.${b.category}`, { count: b.count });
+
+  const restore = async () => {
+    setWriting(true);
+    setError(null);
+    try {
+      await restoreBackup(profileId, pending!.id);
+      setRestored(true);
+      onRestored();
+      reload();
+    } catch (e) {
+      setError(writeError(e, t));
+    } finally {
+      setWriting(false);
+      setPending(null);
+    }
+  };
+
+  return (
+    <main className="main">
+      <header className="header" data-tauri-drag-region>
+        <h1>{t("nav.backups")}</h1>
+        <div className="spacer" data-tauri-drag-region />
+        <select
+          value={profileId}
+          aria-label={t("library.profile")}
+          onChange={(e) => {
+            setBackups(null);
+            setRestored(false);
+            setProfileId(e.target.value);
+          }}
+        >
+          {profiles.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.browserName} — {p.profileName}
+            </option>
+          ))}
+        </select>
+        {headerExtra}
+      </header>
+
+      {error && <p className="banner notice">{error}</p>}
+      {restored && (
+        <p className="banner done" role="status">
+          {t("backups.restored")}
+        </p>
+      )}
+
+      <div className="backups">
+        {backups?.length === 0 && <p className="empty">{t("backups.empty")}</p>}
+        {backups?.map((b) => (
+          <div className="backup" key={b.id}>
+            <span className="row-text">
+              <span>{date.format(b.date)}</span>
+              <span className="muted small">
+                {content(b)} · {Math.max(1, Math.round(b.size / 1024)).toLocaleString(i18n.language)} {t("backups.kb")}
+              </span>
+            </span>
+            {b.beforeRestore && <span className="chip">{t("backups.beforeRestore")}</span>}
+            <span className="chip">{toolName(b)}</span>
+            <button className="button" onClick={() => revealBackup(profileId, b.id).catch((e) => setError(writeError(e, t)))}>
+              {t("backups.reveal")}
+            </button>
+            <button className="button" disabled={b.count === null} onClick={() => (setRestored(false), setPending(b))}>
+              {t("backups.restore")}
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {pending && (
+        <div className="backdrop" onKeyDown={(e) => e.key === "Escape" && !writing && setPending(null)}>
+          <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="restore-title">
+            <h3 id="restore-title">{t("backups.confirmTitle")}</h3>
+            <p>{t(`backups.confirm_${pending.category}`, { date: date.format(pending.date) })}</p>
+            <p className="muted">{t("backups.confirmSafety")}</p>
+            {blocked && <p className="notice">{t(blocked)}</p>}
+            <div className="dialog-actions">
+              <button className="button" autoFocus disabled={writing} onClick={() => setPending(null)}>
+                {t("transfer.cancel")}
+              </button>
+              <button className="button danger" disabled={!status || !!blocked || writing} onClick={restore}>
+                {t("backups.restore")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}

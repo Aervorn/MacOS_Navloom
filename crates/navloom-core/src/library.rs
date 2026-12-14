@@ -11,7 +11,9 @@ use crate::bookmarks::{self, Source};
 use crate::browsers::{Browser, KNOWN};
 use crate::sync::{self, SyncStatus};
 use crate::transfer::is_transferable;
-use crate::{favicons, profiles};
+use crate::backups::{self, Backup, Category};
+use crate::write::{self, Removal};
+use crate::{favicons, profiles, tabs};
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -117,13 +119,96 @@ pub fn web_urls(id: &str) -> Result<Vec<String>, String> {
     Ok(read(id)?.entries.into_iter().filter(|e| e.web).map(|e| e.url).collect())
 }
 
-/// `id` vient de l'interface : seul un profil réellement trouvé est lu.
-pub fn read(id: &str) -> Result<Library, String> {
+/// `id` vient de l'interface : seul un profil réellement trouvé est lu ou écrit.
+fn locate(id: &str) -> Result<(&'static Browser, PathBuf), String> {
     let (browser_id, folder) = id.split_once('/').ok_or("profil inconnu")?;
     let browser = KNOWN.iter().find(|b| b.id == browser_id).ok_or("profil inconnu")?;
     let profile = profiles::all(browser)
         .into_iter()
         .find(|p| p.directory.file_name().is_some_and(|f| f == folder))
         .ok_or("profil inconnu")?;
-    read_directory(browser.id, &profile.directory)
+    Ok((browser, profile.directory))
+}
+
+pub fn read(id: &str) -> Result<Library, String> {
+    let (browser, directory) = locate(id)?;
+    read_directory(browser.id, &directory)
+}
+
+/// Ce qui empêche d'écrire dans un profil.
+#[derive(Debug, Serialize)]
+pub struct WriteStatus {
+    pub running: bool,
+    pub sync: SyncStatus,
+}
+
+fn status(browser: &Browser, directory: &Path) -> Result<WriteStatus, String> {
+    let running = tabs::running_browsers()?.iter().any(|b| b.id == browser.id);
+    let sync = fs::read(directory.join("Preferences"))
+        .map_or(SyncStatus::Unknown, |p| sync::detect(browser.id, &p));
+    Ok(WriteStatus { running, sync })
+}
+
+pub fn write_status(id: &str) -> Result<WriteStatus, String> {
+    let (browser, directory) = locate(id)?;
+    status(browser, &directory)
+}
+
+/// Navigateur fermé obligatoire ; synchro inactive pour tout ce qui touche aux favoris.
+pub fn check_writable(status: &WriteStatus, bookmarks: bool) -> Result<(), String> {
+    if status.running {
+        Err("running".into())
+    } else if bookmarks && status.sync == SyncStatus::Enabled {
+        Err("sync".into())
+    } else {
+        Ok(())
+    }
+}
+
+/// Supprime des favoris ; retourne le nom de la sauvegarde.
+pub fn remove(id: &str, removals: &[Removal]) -> Result<String, String> {
+    let (browser, directory) = locate(id)?;
+    check_writable(&status(browser, &directory)?, true)?;
+    let backup = write::remove(&directory, id, removals, &backups::directory()?)?;
+    Ok(backup.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default())
+}
+
+pub fn restore(id: &str, backup_id: &str) -> Result<(), String> {
+    let (browser, directory) = locate(id)?;
+    let category = backups::parse_name(backup_id).ok_or("missingBackup")?.category;
+    check_writable(&status(browser, &directory)?, category == Category::Bookmarks)?;
+    write::restore(&directory, id, backup_id, &backups::directory()?)
+}
+
+#[derive(Debug, Serialize)]
+pub struct CountedBackup {
+    #[serde(flatten)]
+    pub backup: Backup,
+    /// Favoris ou pages avec icône ; absent : fichier illisible.
+    pub count: Option<usize>,
+}
+
+pub fn list_backups(id: &str) -> Result<Vec<CountedBackup>, String> {
+    locate(id)?;
+    let directory = backups::directory()?;
+    Ok(backups::list(&directory, id)
+        .into_iter()
+        .map(|backup| {
+            let path = directory.join(&backup.id);
+            let count = match backup.category {
+                Category::Bookmarks => {
+                    fs::read(path).ok().and_then(|d| bookmarks::parse(&d, Source::Local).ok()).map(|l| l.len())
+                }
+                Category::Favicons => favicons::count(&path),
+            };
+            CountedBackup { backup, count }
+        })
+        .collect())
+}
+
+/// Le chemin d'une sauvegarde listée, pour la montrer dans le Finder.
+pub fn backup_path(id: &str, backup_id: &str) -> Result<PathBuf, String> {
+    let directory = backups::directory()?;
+    let found = backups::list(&directory, id).into_iter().find(|b| b.id == backup_id);
+    Ok(directory.join(found.ok_or("missingBackup")?.id))
 }

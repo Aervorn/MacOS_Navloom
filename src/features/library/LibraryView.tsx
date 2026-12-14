@@ -13,6 +13,8 @@ import {
   type Library,
   type ProfileRef,
 } from "../../api";
+import { BasketBar } from "./BasketBar";
+import { extraCopies, reasonFor } from "./basket";
 import { Inspector } from "./Inspector";
 import { linkReport, reasonText } from "./report";
 import { useLinkCheck } from "./useLinkCheck";
@@ -37,9 +39,11 @@ interface Props {
   onFilter: (filter: Filter) => void;
   onCounts: (counts: Counts | null) => void;
   headerExtra: ReactNode;
+  /** Change quand un autre écran a modifié les fichiers. */
+  revision: number;
 }
 
-export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) {
+export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision }: Props) {
   const { t, i18n } = useTranslation();
   const [profiles, setProfiles] = useState<ProfileRef[] | null>(null);
   const [blocked, setBlocked] = useState<string[]>([]);
@@ -56,6 +60,8 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) 
   const links = useLinkCheck(profileId, clearError);
   const checking = links.progress !== null;
   const findings = links.result?.findings;
+  const [basket, setBasket] = useState<Set<string>>(new Set());
+  const [removed, setRemoved] = useState<number | null>(null);
 
   const profile = profiles?.find((p) => p.id === profileId);
 
@@ -75,7 +81,7 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) 
     return () => {
       stale = true;
     };
-  }, [round]);
+  }, [round, revision]);
 
   useEffect(() => {
     if (!profile) return;
@@ -83,6 +89,8 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) 
     setError(null);
     setLibrary(null);
     setSelected(null);
+    // Les favoris sont relus : ce qui était au panier n'est peut-être plus vrai.
+    setBasket(new Set());
     localStorage.setItem("profile", profile.id);
     readLibrary(profile.id).then(
       (result) => {
@@ -139,6 +147,24 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) 
   }, [rows, filter, query, category]);
 
   const current = rows.find((r) => r.key === selected);
+  const toggle = (key: string) => {
+    setRemoved(null);
+    setBasket((old) => {
+      const next = new Set(old);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  };
+  const bulk =
+    filter === "duplicates"
+      ? extraCopies(rows)
+      : filter === "dead" && category === "dead"
+        ? rows.filter((r) => reasonFor(r) === "dead")
+        : [];
+  const addBulk = () => {
+    setRemoved(null);
+    setBasket((old) => new Set([...old, ...bulk.map((r) => r.key)]));
+  };
   const exportReport = () => {
     const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "long", timeStyle: "short" }).format(new Date());
     const name = `${profile?.browserName} — ${profile?.profileName}`;
@@ -159,7 +185,7 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) 
           aria-label={t("library.search")}
         />
         {!!profiles?.length && (
-          <select disabled={checking} value={profileId} onChange={(e) => setProfileId(e.target.value)} aria-label={t("library.profile")}>
+          <select disabled={checking} value={profileId} onChange={(e) => (setRemoved(null), setProfileId(e.target.value))} aria-label={t("library.profile")}>
             {profiles.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.browserName} — {p.profileName}
@@ -185,6 +211,11 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) 
         </div>
       )}
       {error && <p className="banner notice">{error}</p>}
+      {removed !== null && (
+        <p className="banner done" role="status">
+          {t("basket.done", { count: removed })}
+        </p>
+      )}
 
       {counts && library && (
         <div className="health">
@@ -195,6 +226,11 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) 
             </button>
           ))}
           <div className="health-notes muted small">
+            {bulk.some((r) => !basket.has(r.key)) && (
+              <button className="button" onClick={addBulk}>
+                {t(filter === "duplicates" ? "basket.addExtra" : "basket.addDead", { count: bulk.length })}
+              </button>
+            )}
             {library.sync === "enabled" && <span className="chip">{t("library.syncOn")}</span>}
             {library.accountHidden && <span>{t("library.accountHidden")}</span>}
           </div>
@@ -282,6 +318,7 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) 
                   <span>{r.name || r.url}</span>
                   <span className="muted small">{r.url}</span>
                 </span>
+                {basket.has(r.key) && <span className="chip removing">{t("basket.chip")}</span>}
                 {r.hasIcon === false && <span className="chip warning">{t("library.noIconChip")}</span>}
                 {r.finding && (
                   <span className="chip warning" title={reasonText(r.finding, t)}>
@@ -301,11 +338,28 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) 
             copies={rows.filter((r) => r.url === current.url && r.key !== current.key)}
             browserId={profile.browserId}
             icon={current.hasIcon ? icons[current.url] : undefined}
+            inBasket={basket.has(current.key)}
+            onBasket={reasonFor(current) ? () => toggle(current.key) : undefined}
             onClose={() => setSelected(null)}
             onError={clearError}
           />
         )}
       </div>
+
+      {profile && (
+        <BasketBar
+          rows={rows}
+          basket={basket}
+          profileId={profile.id}
+          profileName={`${profile.browserName} — ${profile.profileName}`}
+          onClear={() => setBasket(new Set())}
+          onDone={(count) => {
+            setRemoved(count);
+            setBasket(new Set());
+            setRound((n) => n + 1);
+          }}
+        />
+      )}
     </main>
   );
 }
