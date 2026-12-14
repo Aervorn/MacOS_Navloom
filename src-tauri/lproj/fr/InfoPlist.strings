@@ -1,1 +1,2 @@
 "NSAppleEventsUsageDescription" = "Navloom accède aux onglets ouverts de tes navigateurs pour les afficher et les transférer avec Ferry.";
+"NSLocalNetworkUsageDescription" = "Navloom vérifie les favoris qui pointent vers des appareils de ton réseau local (box, NAS…), pour savoir s'ils répondent toujours.";

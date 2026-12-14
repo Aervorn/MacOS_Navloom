@@ -117,5 +117,36 @@
     "noMatch": "Aucun favori ne correspond à ta recherche.",
     "empty": "Rien ici.",
     "noIconChip": "Sans icône"
+  },
+  "links": {
+    "intro": "Demande à chaque page si elle répond encore. Rien n'est modifié.",
+    "start": "Vérifier les liens",
+    "again": "Revérifier",
+    "stop": "Arrêter",
+    "checking": "Vérification… {{done}}/{{total}}",
+    "retrying": "Second essai sur les échecs… {{done}}/{{total}}",
+    "checked_one": "{{count}} adresse vérifiée",
+    "checked_other": "{{count}} adresses vérifiées",
+    "dead": "Morts",
+    "uncertain": "À vérifier",
+    "moved": "Redirigés",
+    "chip_dead": "Mort",
+    "chip_uncertain": "À vérifier",
+    "chip_moved": "Redirigé",
+    "reportTitle": "Navloom · Rapport des liens morts",
+    "file": "rapport-liens.txt"
+  },
+  "reason": {
+    "http": "HTTP {{value}}",
+    "dns": "domaine introuvable (DNS)",
+    "timeout": "délai dépassé",
+    "tls": "erreur TLS / certificat",
+    "localNetwork": "réseau local refusé (autorisation macOS)",
+    "connectionLost": "connexion impossible",
+    "network": "erreur réseau ({{value}})",
+    "invalid": "URL invalide",
+    "redirectHost": "redirigé vers {{value}}",
+    "redirectHome": "redirigé vers la page d'accueil",
+    "redirectLoop": "trop de redirections"
   }
 }

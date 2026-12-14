@@ -1,15 +1,18 @@
 //! Commandes Tauri : de simples relais vers `navloom-core`.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 
 use navloom_core::browsers::KNOWN;
 use navloom_core::favicons;
 use navloom_core::library::{self, Library, Sources};
+use navloom_core::links::{self, Progress, Report};
 use navloom_core::tabs::{self, BrowserTabs};
 use navloom_core::transfer::{self, Plan, Request, Summary};
 use serde::Serialize;
 use tauri::ipc::Channel;
-use tauri::AppHandle;
+use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
 
 #[derive(Serialize)]
@@ -92,6 +95,31 @@ async fn library_read(profile_id: String) -> Result<Library, String> {
     background(move || library::read(&profile_id)).await
 }
 
+/// Demande d'arrêt de la vérification en cours.
+#[derive(Default)]
+struct LinkCancel(Arc<AtomicBool>);
+
+/// Vérifie les liens d'un profil. Les adresses viennent du fichier, jamais de l'interface.
+#[tauri::command]
+async fn links_check(
+    cancel: State<'_, LinkCancel>,
+    profile_id: String,
+    on_progress: Channel<Progress>,
+) -> Result<Report, String> {
+    let cancel = cancel.0.clone();
+    cancel.store(false, Ordering::Relaxed);
+    let urls = background(move || library::web_urls(&profile_id)).await?;
+    links::check_all(urls, &cancel, |progress| {
+        let _ = on_progress.send(progress);
+    })
+    .await
+}
+
+#[tauri::command]
+fn links_cancel(cancel: State<'_, LinkCancel>) {
+    cancel.0.store(true, Ordering::Relaxed);
+}
+
 /// Réglages Système › Confidentialité et sécurité › Accès complet au disque.
 #[tauri::command]
 async fn open_disk_access_settings() -> Result<(), String> {
@@ -120,6 +148,7 @@ async fn save_report(app: AppHandle, name: String, text: String) -> Result<(), S
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .manage(LinkCancel::default())
         .invoke_handler(tauri::generate_handler![
             ferry_read,
             ferry_targets,
@@ -132,7 +161,9 @@ pub fn run() {
             library_sources,
             library_read,
             open_disk_access_settings,
-            relaunch
+            relaunch,
+            links_check,
+            links_cancel
         ])
         .run(tauri::generate_context!())
         .expect("erreur au démarrage de Navloom");

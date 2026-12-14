@@ -112,6 +112,11 @@ pub fn read_directory(browser_id: &str, directory: &Path) -> Result<Library, Str
     Ok(Library { entries, sync, account_hidden })
 }
 
+/// Les adresses web d'un profil (pour la vérification des liens).
+pub fn web_urls(id: &str) -> Result<Vec<String>, String> {
+    Ok(read(id)?.entries.into_iter().filter(|e| e.web).map(|e| e.url).collect())
+}
+
 /// `id` vient de l'interface : seul un profil réellement trouvé est lu.
 pub fn read(id: &str) -> Result<Library, String> {
     let (browser_id, folder) = id.split_once('/').ok_or("profil inconnu")?;

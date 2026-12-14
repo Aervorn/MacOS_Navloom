@@ -1,4 +1,4 @@
-import { Globe } from "lucide-react";
+import { FileDown, Globe } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -7,22 +7,29 @@ import {
   readLibrary,
   readSources,
   relaunch,
+  saveReport,
   type Entry,
+  type Finding,
   type Library,
   type ProfileRef,
 } from "../../api";
 import { Inspector } from "./Inspector";
+import { linkReport, reasonText } from "./report";
+import { useLinkCheck } from "./useLinkCheck";
 import { VirtualList } from "./VirtualList";
 
-export type Filter = "all" | "fix" | "noIcon" | "duplicates";
-export type Counts = Record<Filter, number>;
-export type Row = Entry & { key: string };
+export type Filter = "all" | "fix" | "noIcon" | "duplicates" | "dead";
+/** `null` : pas encore vérifié. */
+export type Counts = Record<Filter, number | null>;
+export type Row = Entry & { key: string; finding?: Finding };
+type Category = Finding["category"];
 
-const matches: Record<Filter, (e: Entry) => boolean> = {
+const matches: Record<Filter, (e: Row) => boolean> = {
   all: () => true,
-  fix: (e) => e.hasIcon === false || e.copies > 1,
+  fix: (e) => e.hasIcon === false || e.copies > 1 || e.finding?.category === "dead",
   noIcon: (e) => e.hasIcon === false,
   duplicates: (e) => e.copies > 1,
+  dead: (e) => !!e.finding,
 };
 
 interface Props {
@@ -33,7 +40,7 @@ interface Props {
 }
 
 export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [profiles, setProfiles] = useState<ProfileRef[] | null>(null);
   const [blocked, setBlocked] = useState<string[]>([]);
   const [profileId, setProfileId] = useState(() => localStorage.getItem("profile") ?? "");
@@ -44,6 +51,11 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) 
   const [error, setError] = useState<string | null>(null);
   /** Augmente à chaque « Actualiser ». */
   const [round, setRound] = useState(0);
+  const [category, setCategory] = useState<Category>("dead");
+  const clearError = useCallback((message: string) => setError(message), []);
+  const links = useLinkCheck(profileId, clearError);
+  const checking = links.progress !== null;
+  const findings = links.result?.findings;
 
   const profile = profiles?.find((p) => p.id === profileId);
 
@@ -92,8 +104,13 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) 
   }, [profile]);
 
   const rows = useMemo<Row[]>(
-    () => (library?.entries ?? []).map((e, i) => ({ ...e, key: `${e.source}/${e.nodeId}/${i}` })),
-    [library],
+    () =>
+      (library?.entries ?? []).map((e, i) => ({
+        ...e,
+        key: `${e.source}/${e.nodeId}/${i}`,
+        finding: findings?.get(e.url),
+      })),
+    [library, findings],
   );
   const counts = useMemo<Counts | null>(
     () =>
@@ -102,22 +119,31 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) 
         fix: rows.filter(matches.fix).length,
         noIcon: rows.filter(matches.noIcon).length,
         duplicates: rows.filter(matches.duplicates).length,
+        // La tuile et la barre latérale comptent les morts, pas les « à vérifier ».
+        dead: findings ? rows.filter((r) => r.finding?.category === "dead").length : null,
       },
-    [library, rows],
+    [library, rows, findings],
   );
   useEffect(() => onCounts(counts), [counts, onCounts]);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const found = rows.filter(
-      (r) => matches[filter](r) && (!needle || `${r.name} ${r.url} ${r.folder}`.toLowerCase().includes(needle)),
+      (r) =>
+        matches[filter](r) &&
+        (filter !== "dead" || r.finding?.category === category) &&
+        (!needle || `${r.name} ${r.url} ${r.folder}`.toLowerCase().includes(needle)),
     );
     // Les doublons se lisent mieux côte à côte.
     return filter === "duplicates" ? found.sort((a, b) => b.copies - a.copies || a.url.localeCompare(b.url)) : found;
-  }, [rows, filter, query]);
+  }, [rows, filter, query, category]);
 
   const current = rows.find((r) => r.key === selected);
-  const clearError = useCallback((message: string) => setError(message), []);
+  const exportReport = () => {
+    const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "long", timeStyle: "short" }).format(new Date());
+    const name = `${profile?.browserName} — ${profile?.profileName}`;
+    saveReport(t("links.file"), linkReport(rows, findings!, name, t, date)).catch((e) => setError(String(e)));
+  };
 
   return (
     <main className="main">
@@ -133,7 +159,7 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) 
           aria-label={t("library.search")}
         />
         {!!profiles?.length && (
-          <select value={profileId} onChange={(e) => setProfileId(e.target.value)} aria-label={t("library.profile")}>
+          <select disabled={checking} value={profileId} onChange={(e) => setProfileId(e.target.value)} aria-label={t("library.profile")}>
             {profiles.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.browserName} — {p.profileName}
@@ -141,7 +167,7 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) 
             ))}
           </select>
         )}
-        <button className="button primary" onClick={() => setRound(round + 1)}>
+        <button className="button primary" disabled={checking} onClick={() => setRound(round + 1)}>
           {t("library.refresh")}
         </button>
         {headerExtra}
@@ -162,9 +188,9 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) 
 
       {counts && library && (
         <div className="health">
-          {(["all", "fix", "noIcon", "duplicates"] as const).map((key) => (
+          {(["all", "fix", "noIcon", "duplicates", "dead"] as const).map((key) => (
             <button key={key} className={filter === key ? "stat selected" : "stat"} onClick={() => onFilter(key)}>
-              <strong>{counts[key]}</strong>
+              <strong>{counts[key] ?? "—"}</strong>
               <span className="muted small">{t(`nav.${key}`)}</span>
             </button>
           ))}
@@ -175,18 +201,72 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) 
         </div>
       )}
 
+      {library && filter === "dead" && (
+        <div className="scan">
+          {links.progress ? (
+            <>
+              <div className="scan-status">
+                <span>
+                  {t(links.progress.pass === 1 ? "links.checking" : "links.retrying", {
+                    done: links.progress.done,
+                    total: links.progress.total,
+                  })}
+                </span>
+                <progress value={links.progress.done} max={links.progress.total || 1} />
+                <span className="muted small scan-url">{links.progress.url}</span>
+              </div>
+              <button className="button" onClick={links.stop}>
+                {t("links.stop")}
+              </button>
+            </>
+          ) : links.result ? (
+            <>
+              <div className="segmented" role="group">
+                {(["dead", "uncertain", "moved"] as const).map((key) => (
+                  <button
+                    key={key}
+                    className={category === key ? "selected" : ""}
+                    aria-pressed={category === key}
+                    onClick={() => setCategory(key)}
+                  >
+                    {t(`links.${key}`)} {rows.filter((r) => r.finding?.category === key).length}
+                  </button>
+                ))}
+              </div>
+              <span className="muted small">{t("links.checked", { count: links.result.checked })}</span>
+              <div className="spacer" />
+              <button className="button with-icon" onClick={exportReport}>
+                <FileDown size={14} />
+                {t("ferry.export")}
+              </button>
+              <button className="button" onClick={links.start}>
+                {t("links.again")}
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="muted">{t("links.intro")}</span>
+              <div className="spacer" />
+              <button className="button primary" onClick={links.start}>
+                {t("links.start")}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
       <div className="library">
         {!library && !error && (
           <p className="empty">{profiles?.length === 0 ? t("library.noProfile") : t("ferry.reading")}</p>
         )}
         {library && visible.length === 0 && (
-          <p className="empty">{query ? t("library.noMatch") : t("library.empty")}</p>
+          <p className="empty">{query ? t("library.noMatch") : filter === "dead" && !links.result ? "" : t("library.empty")}</p>
         )}
         {library && (
           <VirtualList
             items={visible}
             rowHeight={48}
-            resetKey={`${profileId}/${filter}/${query}`}
+            resetKey={`${profileId}/${filter}/${category}/${query}`}
             render={(r) => (
               <button
                 key={r.key}
@@ -203,6 +283,11 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra }: Props) 
                   <span className="muted small">{r.url}</span>
                 </span>
                 {r.hasIcon === false && <span className="chip warning">{t("library.noIconChip")}</span>}
+                {r.finding && (
+                  <span className="chip warning" title={reasonText(r.finding, t)}>
+                    {t(`links.chip_${r.finding.category}`)}
+                  </span>
+                )}
                 {r.copies > 1 && <span className="chip warning">×{r.copies}</span>}
                 {r.source === "account" && <span className="chip">{t("library.account")}</span>}
                 <span className="folder muted small">{r.folder}</span>

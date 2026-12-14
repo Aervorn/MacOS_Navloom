@@ -116,5 +116,30 @@ export interface Library {
 
 export const readSources = () => invoke<{ profiles: ProfileRef[]; blocked: string[] }>("library_sources");
 export const readLibrary = (profileId: string) => invoke<Library>("library_read", { profileId });
+export interface Reason {
+  code: string;
+  value: string | null;
+}
+
+export interface Finding {
+  url: string;
+  category: "dead" | "uncertain" | "moved";
+  reason: Reason;
+}
+
+export interface LinkProgress {
+  pass: number;
+  done: number;
+  total: number;
+  url: string;
+}
+
+export function checkLinks(profileId: string, progress: (p: LinkProgress) => void) {
+  const onProgress = new Channel<LinkProgress>();
+  onProgress.onmessage = progress;
+  return invoke<{ checked: number; findings: Finding[]; cancelled: boolean }>("links_check", { profileId, onProgress });
+}
+
+export const cancelLinks = () => invoke<void>("links_cancel");
 export const openDiskAccessSettings = () => invoke<void>("open_disk_access_settings");
 export const relaunch = () => invoke<void>("relaunch");

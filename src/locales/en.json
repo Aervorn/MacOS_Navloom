@@ -117,5 +117,36 @@
     "noMatch": "No bookmark matches your search.",
     "empty": "Nothing here.",
     "noIconChip": "No icon"
+  },
+  "links": {
+    "intro": "Ask each page whether it still responds. Nothing is modified.",
+    "start": "Check links",
+    "again": "Check again",
+    "stop": "Stop",
+    "checking": "Checking… {{done}}/{{total}}",
+    "retrying": "Second attempt on failures… {{done}}/{{total}}",
+    "checked_one": "{{count}} address checked",
+    "checked_other": "{{count}} addresses checked",
+    "dead": "Dead",
+    "uncertain": "To check",
+    "moved": "Redirected",
+    "chip_dead": "Dead",
+    "chip_uncertain": "To check",
+    "chip_moved": "Redirected",
+    "reportTitle": "Navloom · Dead links report",
+    "file": "links-report.txt"
+  },
+  "reason": {
+    "http": "HTTP {{value}}",
+    "dns": "domain not found (DNS)",
+    "timeout": "timed out",
+    "tls": "TLS / certificate error",
+    "localNetwork": "local network refused (macOS permission)",
+    "connectionLost": "couldn't connect",
+    "network": "network error ({{value}})",
+    "invalid": "invalid URL",
+    "redirectHost": "redirected to {{value}}",
+    "redirectHome": "redirected to the home page",
+    "redirectLoop": "too many redirects"
   }
 }

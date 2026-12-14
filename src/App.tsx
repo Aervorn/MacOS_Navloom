@@ -91,7 +91,7 @@ export default function App() {
         {bookmarkNav("fix", Wrench)}
         {bookmarkNav("noIcon", ImageOff)}
         {bookmarkNav("duplicates", Copy)}
-        <Soon icon={Link2Off} label={t("nav.dead")} />
+        {bookmarkNav("dead", Link2Off)}
         <div className="label">{t("nav.between")}</div>
         <Soon icon={Radio} label="Echo" />
         <Nav icon={Ship} color="#818cf8" label="Ferry" count={tabCount} selected={view === "ferry"} onClick={() => setView("ferry")} />

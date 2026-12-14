@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { openTab } from "../../api";
 import type { Row } from "./LibraryView";
+import { reasonText } from "./report";
 
 interface Props {
   row: Row;
@@ -62,10 +63,15 @@ export function Inspector({ row, copies, browserId, icon, onClose, onError }: Pr
 
       <h4>{t("library.diagnosis")}</h4>
       <ul>
+        {row.finding && (
+          <li className="warning">
+            {t(`links.chip_${row.finding.category}`)} : {reasonText(row.finding, t)}
+          </li>
+        )}
         {row.hasIcon === false && <li className="warning">{t("library.missingIcon")}</li>}
         {row.copies > 1 && <li className="warning">{t("library.copies", { count: row.copies })}</li>}
         {row.source === "account" && <li>{t("library.accountReadOnly")}</li>}
-        {row.hasIcon !== false && row.copies === 1 && row.source === "local" && <li>{t("library.nothing")}</li>}
+        {!row.finding && row.hasIcon !== false && row.copies === 1 && row.source === "local" && <li>{t("library.nothing")}</li>}
       </ul>
 
       {copies.length > 0 && (

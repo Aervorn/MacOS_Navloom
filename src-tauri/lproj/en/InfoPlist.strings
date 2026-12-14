@@ -1,1 +1,2 @@
 "NSAppleEventsUsageDescription" = "Navloom accesses the open tabs of your browsers to display them and transfer them with Ferry.";
+"NSLocalNetworkUsageDescription" = "Navloom checks the bookmarks that point to devices on your local network (router, NAS…), to make sure they still respond.";
