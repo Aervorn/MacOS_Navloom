@@ -60,6 +60,7 @@ export default function App() {
   const [view, setView] = useState<Filter | "echo" | "ferry" | "backups">("all");
   const [revision, setRevision] = useState(0);
   const [version, setVersion] = useState("");
+  const [profileSlot, setProfileSlot] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     getVersion().then(setVersion, () => {});
   }, []);
@@ -95,6 +96,7 @@ export default function App() {
       <nav className="sidebar">
         <div className="titlebar-space" data-tauri-drag-region />
         <div className="label">{t("nav.bookmarks")}</div>
+        <div className="sidebar-profile" ref={setProfileSlot} />
         {bookmarkNav("all", Library)}
         {bookmarkNav("fix", Wrench)}
         {bookmarkNav("noIcon", ImageOff)}
@@ -123,7 +125,7 @@ export default function App() {
 
       {/* Les deux écrans restent montés : on retrouve ses cases cochées en revenant. */}
       <div className="view" hidden={view === "echo" || view === "ferry" || view === "backups"}>
-        <LibraryView filter={filter} onFilter={showFilter} onCounts={setCounts} headerExtra={themeButton} revision={revision} />
+        <LibraryView filter={filter} onFilter={showFilter} onCounts={setCounts} headerExtra={themeButton} revision={revision} profileSlot={profileSlot} active={view !== "echo" && view !== "ferry" && view !== "backups"} />
       </div>
       <div className="view" hidden={view !== "ferry"}>
         <FerryView onCount={setTabCount} headerExtra={themeButton} />

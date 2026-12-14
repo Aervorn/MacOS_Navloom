@@ -227,4 +227,9 @@ button.nav.selected { background: var(--selected); }
 .browser-list li { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: var(--radius-s); white-space: nowrap; cursor: default; }
 .browser-list li > span { flex: 1; }
 .browser-list li[data-active="true"] { background: var(--hover); }
+.sidebar-profile { flex-shrink: 0; margin-bottom: 4px; }
+.sidebar-profile:empty { display: none; }
+.sidebar .browser-select-button:disabled { opacity: 0.45; }
+.sidebar .browser-list { right: auto; left: 0; width: 100%; }
+.sidebar .browser-list li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .echo-card .browser-list { right: auto; left: 0; }

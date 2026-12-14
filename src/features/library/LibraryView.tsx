@@ -1,6 +1,7 @@
 import { BrowserSelect } from "../../BrowserSelect";
 import { FileDown, Globe } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import {
   openDiskAccessSettings,
@@ -46,9 +47,13 @@ interface Props {
   headerExtra: ReactNode;
   /** Change quand un autre écran a modifié les fichiers. */
   revision: number;
+  /** La place de la liste des navigateurs dans la barre latérale. */
+  profileSlot: HTMLElement | null;
+  /** Faux sous un autre écran : la liste est grisée. */
+  active: boolean;
 }
 
-export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision }: Props) {
+export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision, profileSlot, active }: Props) {
   const { t, i18n } = useTranslation();
   const [profiles, setProfiles] = useState<ProfileRef[] | null>(null);
   const [blocked, setBlocked] = useState<string[]>([]);
@@ -181,6 +186,18 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision 
 
   return (
     <main className="main">
+      {profileSlot &&
+        !!profiles?.length &&
+        createPortal(
+          <BrowserSelect
+            disabled={!active || checking}
+            value={profileId}
+            label={t("library.profile")}
+            options={profiles.map((p) => ({ id: p.id, browserId: p.browserId, label: `${p.browserName} — ${p.profileName}` }))}
+            onChange={(id) => (setRemoved(null), setWritten(null), setProfileId(id))}
+          />,
+          profileSlot,
+        )}
       <header className="header" data-tauri-drag-region>
         <h1>{t(`nav.${filter}`)}</h1>
         {counts && <span className="muted">{t("library.count", { count: visible.length })}</span>}
@@ -192,15 +209,6 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision 
           placeholder={t("library.search")}
           aria-label={t("library.search")}
         />
-        {!!profiles?.length && (
-          <BrowserSelect
-            disabled={checking}
-            value={profileId}
-            label={t("library.profile")}
-            options={profiles.map((p) => ({ id: p.id, browserId: p.browserId, label: `${p.browserName} — ${p.profileName}` }))}
-            onChange={(id) => (setRemoved(null), setWritten(null), setProfileId(id))}
-          />
-        )}
         <button className="button primary" disabled={checking} onClick={() => setRound(round + 1)}>
           {t("library.refresh")}
         </button>
