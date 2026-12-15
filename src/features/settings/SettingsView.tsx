@@ -99,6 +99,8 @@ export function SettingsView({ updater, version, appearance, onAppearance, heade
           </p>
         )}
 
+        <div className="settings-grid">
+        <div>
         <h2 className="label">{t("settings.general")}</h2>
         <section className="card">
           <div className="setting">
@@ -138,6 +140,8 @@ export function SettingsView({ updater, version, appearance, onAppearance, heade
           </label>
         </section>
 
+        </div>
+        <div>
         <h2 className="label">{t("nav.backups")}</h2>
         {state && (
           <section className="card">
@@ -205,6 +209,8 @@ export function SettingsView({ updater, version, appearance, onAppearance, heade
           </section>
         )}
         <p className="muted small settings-hint">{t("settings.hint")}</p>
+        </div>
+        </div>
       </div>
     </main>
   );

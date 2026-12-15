@@ -9,7 +9,10 @@
     "dead": "Liens morts",
     "backups": "Sauvegardes",
     "settings": "Réglages",
-    "version": "Version"
+    "version": "Version",
+    "guide": "Limites et aide",
+    "summary_one": "{{count}} favori",
+    "summary_other": "{{count}} favoris"
   },
   "ferry": {
     "refresh": "Lire les onglets",
@@ -116,7 +119,8 @@
     "noProfile": "Aucun profil de navigateur avec des favoris n'a été trouvé.",
     "noMatch": "Aucun favori ne correspond à ta recherche.",
     "empty": "Rien ici.",
-    "noIconChip": "Sans icône"
+    "noIconChip": "Sans icône",
+    "syncHelp": "Le navigateur remettrait les favoris supprimés. Clique pour voir pourquoi."
   },
   "links": {
     "intro": "Demande à chaque page si elle répond encore. Rien n'est modifié.",
@@ -351,5 +355,36 @@
     "later": "Plus tard",
     "ok": "OK",
     "disabled": "Désactivées dans les versions de test."
+  },
+  "about": {
+    "title": "À propos de Navloom",
+    "pitch": "Des outils pour garder en forme les favoris et les onglets de tes navigateurs.",
+    "localTitle": "100 % local",
+    "localText": "Pas de compte, pas de télémétrie. Tout se passe sur ton Mac, avec une sauvegarde avant chaque écriture.",
+    "credits": "Créé par Aervorn, avec l'aide de Claude.",
+    "stack": "Fait avec Tauri, Rust et React · Mises à jour : plugin updater de Tauri",
+    "source": "Code source sur GitHub"
+  },
+  "guide": {
+    "limits": "Limites",
+    "browsersTitle": "Navigateurs pris en charge",
+    "browsersText": "{{names}}. Arc n'est pas pris en charge, ni Safari ni Firefox, qui n'utilisent pas le même format de favoris.",
+    "accountTitle": "Chrome et favoris du compte Google",
+    "accountText": "Quand Chrome enregistre les favoris dans ton compte Google, il les range dans un fichier séparé. Navloom les lit : ils comptent dans les vues et sont marqués « Compte ». Mais ils ne peuvent jamais être cochés, car Chrome les restaurerait depuis le serveur : supprime-les à la main dans Chrome. Seuls tes favoris locaux peuvent être supprimés depuis Navloom. Si tu désactives l'option Favoris dans Chrome, il masque les favoris du compte et Navloom les ignore aussi.",
+    "diskTitle": "Accès complet au disque",
+    "diskText": "Sur les versions récentes de macOS, Chrome, Edge et Brave (versions stables) protègent leurs données : tant que Navloom n'a pas l'Accès complet au disque, ils n'apparaissent pas dans la liste des navigateurs. Ouvre Réglages Système › Confidentialité et sécurité › Accès complet au disque, ajoute Navloom avec le bouton « + », active-le, puis relance Navloom. Les autres navigateurs n'en ont pas besoin. Navloom ne lit que les favoris, les icônes et quelques réglages (noms de profils, état de la synchro).",
+    "closedTitle": "Navigateur fermé",
+    "closedText": "Navloom modifie les fichiers du navigateur, que celui-ci écraserait en quittant. Quitte-le complètement (Cmd + Q) avant d'écrire. Chaque écriture est précédée d'une sauvegarde.",
+    "networkTitle": "Réseau local",
+    "networkText": "Les favoris qui pointent vers des appareils de ton réseau (box, NAS…) demandent l'autorisation Réseau local, que macOS propose au premier accès.",
+    "syncSection": "Dépannage de la synchro",
+    "syncTitle": "Pourquoi la synchro gêne",
+    "syncIntro": "Quand la synchro des favoris est active, le navigateur remet à son lancement les favoris que Navloom a supprimés. Navloom refuse donc de supprimer, et Echo refuse d'écrire dans la cible, tant qu'elle l'est. Navloom ne peut pas la désactiver à ta place : elle se règle dans le navigateur, avec ton compte.",
+    "vivaldi": "Avec Vivaldi",
+    "step1": "Dans Vivaldi, ouvre Réglages › Synchronisation et décoche « Favoris ».",
+    "step2": "Quitte Vivaldi (Cmd + Q), puis supprime tes doublons ou liens morts avec Navloom.",
+    "step3": "Pour réactiver la synchro des favoris sans ramener ceux que tu as supprimés : retourne dans Réglages › Synchronisation et clique sur « Réinitialiser les données distantes ». Cela efface les données stockées par Vivaldi et ton mot de passe de chiffrement, et te déconnecte.",
+    "step4": "Reconnecte-toi, redéfinis ton mot de passe de chiffrement (tu peux reprendre le même), puis coche à nouveau « Favoris ».",
+    "syncNote": "Navloom lit l'état de la synchro dans chaque navigateur pris en charge. Pour Chrome, les favoris du compte Google sont dans un fichier séparé : seule la synchro complète bloque la suppression."
   }
 }

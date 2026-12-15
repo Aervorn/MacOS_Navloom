@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
+import { listen } from "@tauri-apps/api/event";
 import { getVersion } from "@tauri-apps/api/app";
 import { useTranslation } from "react-i18next";
-import { Archive, Copy, ImageOff, Library, Link2Off, Moon, Radio, RefreshCw, Settings, Ship, Sun, Wrench } from "lucide-react";
+import { Archive, CircleHelp, Copy, ImageOff, Library, Link2Off, Moon, Radio, RefreshCw, Settings, Ship, Sun, Wrench } from "lucide-react";
+import { AboutDialog } from "./AboutDialog";
+import { GuideView } from "./features/guide/GuideView";
+import { setMenuLanguage } from "./api";
 import { EchoView } from "./features/echo/EchoView";
 import { BackupsView } from "./features/backups/BackupsView";
 import { FerryView } from "./features/ferry/FerryView";
@@ -34,24 +38,27 @@ function Nav(props: {
 }
 
 export default function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [tabCount, setTabCount] = useState<number | null>(null);
   const [counts, setCounts] = useState<Counts | null>(null);
-  const [view, setView] = useState<Filter | "echo" | "ferry" | "backups" | "settings">("all");
+  const [view, setView] = useState<Filter | "echo" | "ferry" | "backups" | "guide" | "settings">("all");
   const [revision, setRevision] = useState(0);
   const [version, setVersion] = useState("");
   const updater = useUpdater();
-  // ⌘, ouvre les Réglages, comme dans la version Swift.
+  const [aboutOpen, setAboutOpen] = useState(false);
+  // Le menu de macOS (À propos, Réglages ⌘,, Rechercher les mises à jour).
+  const checkNow = updater.check;
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey && e.key === ",") {
-        e.preventDefault();
-        setView("settings");
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+    const unlisten = listen<string>("menu", ({ payload }) => {
+      if (payload === "about") setAboutOpen(true);
+      else if (payload === "settings") setView("settings");
+      else if (payload === "check-updates") checkNow();
+    });
+    return () => void unlisten.then((off) => off());
+  }, [checkNow]);
+  useEffect(() => {
+    setMenuLanguage(i18n.language).catch(() => {});
+  }, [i18n.language]);
   const [profileSlot, setProfileSlot] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     getVersion().then(setVersion, () => {});
@@ -101,6 +108,7 @@ export default function App() {
         <Nav icon={Ship} color="#818cf8" label="Ferry" count={tabCount} selected={view === "ferry"} onClick={() => setView("ferry")} />
         <div className="spacer" />
         <div className="sidebar-separator" role="separator" />
+        <Nav footer icon={CircleHelp} label={t("nav.guide")} selected={view === "guide"} onClick={() => setView("guide")} />
         <Nav footer icon={Archive} label={t("nav.backups")} selected={view === "backups"} onClick={() => setView("backups")} />
         <Nav footer icon={Settings} label={t("nav.settings")} selected={view === "settings"} onClick={() => setView("settings")} />
         <button
@@ -117,19 +125,28 @@ export default function App() {
               : t("nav.version")}
           <span className="count">{version}</span>
         </button>
+        <div className="app-card">
+          <span className="monogram">Nv</span>
+          <div>
+            <strong>Navloom</strong>
+            <div className="muted small">{counts?.all != null ? t("nav.summary", { count: counts.all }) : "\u00a0"}</div>
+          </div>
+        </div>
       </nav>
 
       {/* Les deux écrans restent montés : on retrouve ses cases cochées en revenant. */}
       <div className="view" hidden={view !== filter}>
-        <LibraryView filter={filter} onFilter={showFilter} onCounts={setCounts} headerExtra={themeButton} revision={revision} profileSlot={profileSlot} active={view === filter} />
+        <LibraryView filter={filter} onFilter={showFilter} onCounts={setCounts} headerExtra={themeButton} revision={revision} profileSlot={profileSlot} active={view === filter} onSyncHelp={() => setView("guide")} />
       </div>
       <div className="view" hidden={view !== "ferry"}>
         <FerryView onCount={setTabCount} headerExtra={themeButton} />
       </div>
       {view === "echo" && <EchoView headerExtra={themeButton} onWritten={() => setRevision((n) => n + 1)} />}
       {view === "settings" && <SettingsView updater={updater} version={version} appearance={appearance} onAppearance={chooseAppearance} headerExtra={themeButton} />}
+      {view === "guide" && <GuideView headerExtra={themeButton} />}
       {view === "backups" && <BackupsView headerExtra={themeButton} onRestored={() => setRevision((n) => n + 1)} />}
       <UpdateDialog updater={updater} />
+      {aboutOpen && <AboutDialog version={version} onClose={() => setAboutOpen(false)} />}
     </div>
   );
 }

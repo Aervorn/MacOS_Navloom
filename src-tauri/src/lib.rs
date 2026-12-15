@@ -1,5 +1,6 @@
 //! Commandes Tauri : de simples relais vers `navloom-core`.
 
+mod menu;
 mod updates;
 mod window_frame;
 
@@ -88,6 +89,18 @@ async fn ferry_open(browser_id: String, url: String) -> Result<(), String> {
         open(&["-b", browser.bundle_id, &url])
     })
     .await
+}
+
+/// Noms des navigateurs pris en charge, tirés de la liste des navigateurs connus.
+#[tauri::command]
+fn supported_browsers() -> Vec<&'static str> {
+    KNOWN.iter().map(|b| b.name).collect()
+}
+
+/// Ouvre la page du code source dans le navigateur par défaut (une seule adresse, fixée ici).
+#[tauri::command]
+async fn open_repository() -> Result<(), String> {
+    background(|| open(&["https://github.com/Aervorn/MacOS_Navloom"])).await
 }
 
 /// Réglages Système › Confidentialité et sécurité › Automatisation.
@@ -367,9 +380,12 @@ async fn save_report(app: AppHandle, name: String, text: String) -> Result<(), S
 
 pub fn run() {
     tauri::Builder::default()
+        .on_menu_event(|app, event| menu::on_event(app, event.id().as_ref()))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
+            // En français en attendant la langue de l'interface (`set_menu_language`)
+            menu::install(app.handle(), "fr");
             if let Some(window) = app.get_webview_window("main") {
                 window_frame::remember(&window);
             }
@@ -411,6 +427,9 @@ pub fn run() {
             backup_folder_open,
             backups_clean,
             backup_delete,
+            supported_browsers,
+            open_repository,
+            menu::set_menu_language,
             updates::updates_enabled,
             updates::update_check,
             updates::update_install

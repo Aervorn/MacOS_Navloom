@@ -255,3 +255,7 @@ export const deleteBackup = (profileId: string, backupId: string) => invoke<void
 export const updatesEnabled = () => invoke<boolean>("updates_enabled");
 export const checkUpdate = () => invoke<string | null>("update_check");
 export const installUpdate = () => invoke<void>("update_install");
+
+export const supportedBrowsers = () => invoke<string[]>("supported_browsers");
+export const openRepository = () => invoke<void>("open_repository");
+export const setMenuLanguage = (language: string) => invoke<void>("set_menu_language", { language });

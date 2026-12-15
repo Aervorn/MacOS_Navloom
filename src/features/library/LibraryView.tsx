@@ -1,5 +1,5 @@
 import { BrowserSelect } from "../../BrowserSelect";
-import { FileDown, Globe } from "lucide-react";
+import { FileDown, Globe, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -52,9 +52,11 @@ interface Props {
   profileSlot: HTMLElement | null;
   /** Faux sous un autre écran : la liste est grisée. */
   active: boolean;
+  /** Ouvre la page qui explique la synchro des favoris. */
+  onSyncHelp: () => void;
 }
 
-export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision, profileSlot, active }: Props) {
+export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision, profileSlot, active, onSyncHelp }: Props) {
   const { t, i18n } = useTranslation();
   const [profiles, setProfiles] = useState<ProfileRef[] | null>(null);
   const [blocked, setBlocked] = useState<string[]>([]);
@@ -160,6 +162,9 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
     return filter === "duplicates" ? found.sort((a, b) => b.copies - a.copies || a.url.localeCompare(b.url)) : found;
   }, [rows, filter, query, category]);
 
+  // Largeur de la colonne des dossiers : celle du plus long, sans dépasser la moitié de la ligne.
+  const folderWidth = useMemo(() => `${Math.min(56, Math.max(12, ...visible.map((r) => r.folder.length))) + 1}ch`, [visible]);
+
   const current = rows.find((r) => r.key === selected);
   const toggle = (key: string) => {
     setRemoved(null);
@@ -262,7 +267,12 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
                 {t(filter === "duplicates" ? "basket.addExtra" : "basket.addDead", { count: bulk.length })}
               </button>
             )}
-            {library.sync === "enabled" && <span className="chip">{t("library.syncOn")}</span>}
+            {library.sync === "enabled" && (
+              <button className="sync-note" title={t("library.syncHelp")} onClick={onSyncHelp}>
+                <TriangleAlert size={13} />
+                {t("library.syncOn")}
+              </button>
+            )}
             {library.accountHidden && <span>{t("library.accountHidden")}</span>}
           </div>
         </div>
@@ -371,7 +381,7 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
                 )}
                 {r.copies > 1 && <span className="chip warning">×{r.copies}</span>}
                 {r.source === "account" && <span className="chip">{t("library.account")}</span>}
-                <span className="folder muted small">{r.folder}</span>
+                <span className="folder muted small" style={{ width: folderWidth }} title={r.folder}>{r.folder}</span>
               </button>
             )}
           />

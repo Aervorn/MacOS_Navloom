@@ -9,7 +9,10 @@
     "dead": "Dead links",
     "backups": "Backups",
     "settings": "Settings",
-    "version": "Version"
+    "version": "Version",
+    "guide": "Limits & help",
+    "summary_one": "{{count}} bookmark",
+    "summary_other": "{{count}} bookmarks"
   },
   "ferry": {
     "refresh": "Read the tabs",
@@ -116,7 +119,8 @@
     "noProfile": "No browser profile with bookmarks was found.",
     "noMatch": "No bookmark matches your search.",
     "empty": "Nothing here.",
-    "noIconChip": "No icon"
+    "noIconChip": "No icon",
+    "syncHelp": "The browser would bring back deleted bookmarks. Click to see why."
   },
   "links": {
     "intro": "Ask each page whether it still responds. Nothing is modified.",
@@ -351,5 +355,36 @@
     "later": "Later",
     "ok": "OK",
     "disabled": "Turned off in test builds."
+  },
+  "about": {
+    "title": "About Navloom",
+    "pitch": "Tools to keep the bookmarks and tabs of your browsers in shape.",
+    "localTitle": "100% local",
+    "localText": "No account, no telemetry. Everything happens on your Mac, with a backup before every write.",
+    "credits": "Created by Aervorn, with Claude’s help.",
+    "stack": "Made with Tauri, Rust and React · Updates: Tauri’s updater plugin",
+    "source": "Source code on GitHub"
+  },
+  "guide": {
+    "limits": "Limits",
+    "browsersTitle": "Supported browsers",
+    "browsersText": "{{names}}. Arc isn't supported, nor are Safari or Firefox, which don't use the same bookmark format.",
+    "accountTitle": "Chrome and Google Account bookmarks",
+    "accountText": "When Chrome saves bookmarks in your Google Account, it stores them in a separate file. Navloom reads them: they count in the views and are marked “Account”. But they can never be checked, because Chrome would restore them from the server: delete them by hand in Chrome. Only your local bookmarks can be deleted from Navloom. If you turn off the Bookmarks option in Chrome, it hides the account bookmarks and Navloom ignores them too.",
+    "diskTitle": "Full Disk Access",
+    "diskText": "On recent versions of macOS, Chrome, Edge and Brave (stable versions) protect their data: until Navloom has Full Disk Access, they don't appear in the list of browsers. Open System Settings › Privacy & Security › Full Disk Access, add Navloom with the “+” button, turn it on, then relaunch Navloom. The other browsers don't need it. Navloom only reads bookmarks, icons and a few settings (profile names, sync status).",
+    "closedTitle": "Browser closed",
+    "closedText": "Navloom modifies the browser's files, which the browser would overwrite when it quits. Quit it completely (Cmd + Q) before writing. Every write is preceded by a backup.",
+    "networkTitle": "Local network",
+    "networkText": "Bookmarks that point to devices on your network (router, NAS…) need the Local Network permission, which macOS offers the first time.",
+    "syncSection": "Trouble with sync",
+    "syncTitle": "Why sync gets in the way",
+    "syncIntro": "When bookmark sync is on, the browser brings back at launch the bookmarks Navloom deleted. So Navloom refuses to delete, and Echo refuses to write to the target, while it's on. Navloom can't turn it off for you: it's set in the browser, with your account.",
+    "vivaldi": "With Vivaldi",
+    "step1": "In Vivaldi, open Settings › Sync and uncheck “Bookmarks”.",
+    "step2": "Quit Vivaldi (Cmd + Q), then delete your duplicates or dead links with Navloom.",
+    "step3": "To turn bookmark sync back on without bringing back the deleted bookmarks: go back to Settings › Sync and click “Reset Remote Data”. This erases the data stored by Vivaldi and your encryption password, and signs you out.",
+    "step4": "Sign back in, set your encryption password again (you can reuse the same one), then check “Bookmarks” again.",
+    "syncNote": "Navloom reads the sync status in every supported browser. For Chrome, Google Account bookmarks are in a separate file: only full sync blocks deletion."
   }
 }
