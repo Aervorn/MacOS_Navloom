@@ -36,19 +36,19 @@ export function GuideView({ headerExtra }: { headerExtra: ReactNode }) {
       <div className="content guide">
         <h2 className="label">{t("guide.limits")}</h2>
         <div className="info-grid">
-          <InfoCard icon={Globe} color="#60a5fa" title={t("guide.browsersTitle")}>
+          <InfoCard icon={Globe} color="var(--settings-blue)" title={t("guide.browsersTitle")}>
             {t("guide.browsersText", { names: list })}
           </InfoCard>
-          <InfoCard icon={UserRoundX} color="#fb7185" title={t("guide.accountTitle")}>
+          <InfoCard icon={UserRoundX} color="var(--danger)" title={t("guide.accountTitle")}>
             {t("guide.accountText")}
           </InfoCard>
-          <InfoCard icon={LockKeyhole} color="#f59e0b" title={t("guide.diskTitle")}>
+          <InfoCard icon={LockKeyhole} color="var(--warning)" title={t("guide.diskTitle")}>
             {t("guide.diskText")}
           </InfoCard>
-          <InfoCard icon={Power} color="#f59e0b" title={t("guide.closedTitle")}>
+          <InfoCard icon={Power} color="var(--warning)" title={t("guide.closedTitle")}>
             {t("guide.closedText")}
           </InfoCard>
-          <InfoCard icon={Network} color="#2dd4bf" title={t("guide.networkTitle")}>
+          <InfoCard icon={Network} color="var(--settings-green)" title={t("guide.networkTitle")}>
             {t("guide.networkText")}
           </InfoCard>
         </div>
