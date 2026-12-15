@@ -1,4 +1,4 @@
-import { showToast } from "../../toast";
+import { showToast } from "aervorn-ui";
 import { BrowserSelect } from "../../BrowserSelect";
 import { FileDown, Globe, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";

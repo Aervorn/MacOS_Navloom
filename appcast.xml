@@ -4,16 +4,22 @@
     <title>Navloom</title>
     <link>https://github.com/Aervorn/MacOS_Navloom</link>
     <item>
-      <title>Navloom 0.2.0</title>
-      <pubDate>Fri, 13 Nov 2026 08:46:41 +0000</pubDate>
-      <sparkle:version>4</sparkle:version>
-      <sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
+      <title>Navloom 0.3.0</title>
+      <pubDate>Tue, 15 Dec 2026 07:46:42 +0000</pubDate>
+      <sparkle:version>5</sparkle:version>
+      <sparkle:shortVersionString>0.3.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.6</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li>Automatic updates with <a href="https://sparkle-project.org">Sparkle</a>: Navloom checks for a new version once a day and offers to install it (<b>Navloom › Check for Updates…</b>, options in <b>Settings › Updates</b>).</li>
-<li><b>⌘,</b> now opens the Settings.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li>Mises à jour automatiques avec <a href="https://sparkle-project.org">Sparkle</a> : Navloom vérifie une fois par jour si une nouvelle version existe et propose de l'installer (<b>Navloom › Rechercher les mises à jour…</b>, options dans <b>Paramètres › Mises à jour</b>).</li>
-<li><b>⌘,</b> ouvre maintenant les Paramètres.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Navloom/releases/download/v0.2.0/Navloom-0.2.0.dmg" type="application/octet-stream" sparkle:edSignature="Kz96vYXIRKHs8ijhe+rNm7cN8hzR3+naxiIIri+crbm67LuVKINQwfl7IxZrpXs+0HjkCxB2eyek8DhzeRfxCQ==" length="2760718" />
+      <description><![CDATA[<ul><li>Navloom has been rebuilt with Tauri, Rust and React, with a new interface, light or dark.</li>
+<li>The bookmark tools are now views of a single library: <b>All bookmarks</b>, <b>To fix</b>, <b>No icon</b>, <b>Duplicates</b> and <b>Dead links</b>, with details for each bookmark.</li>
+<li>Deletions from any view are collected in a basket and done in one go.</li>
+<li>The browser profile is chosen once, in the sidebar, with browser icons in the lists.</li>
+<li><b>After updating, check your Settings:</b> they start from the defaults again. If you used your own backup folder, choose it again.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li>Navloom a été reconstruit avec Tauri, Rust et React, avec une nouvelle interface, claire ou sombre.</li>
+<li>Les outils sur les favoris sont devenus des vues d'une même bibliothèque : <b>Tous les favoris</b>, <b>À corriger</b>, <b>Sans icône</b>, <b>Doublons</b> et <b>Liens morts</b>, avec le détail de chaque favori.</li>
+<li>Les suppressions faites depuis n'importe quelle vue sont rassemblées dans un panier et appliquées en une fois.</li>
+<li>Le profil de navigateur se choisit une seule fois, dans la barre latérale, avec les icônes des navigateurs dans les listes.</li>
+<li><b>Après la mise à jour, vérifie tes Réglages :</b> ils repartent des valeurs par défaut. Si tu utilisais ton propre dossier de sauvegardes, choisis-le à nouveau.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Navloom/releases/download/v0.3.0/Navloom-0.3.0.dmg" type="application/octet-stream" sparkle:edSignature="kY0quu3pSxU+x8CaodpfiAiKILWCi2+9JUkmUyEp3d39pMB4j70PcybbyYsARwBC+H+Qm4LbYXAYUYoa9qXYDA==" length="17613143" />
     </item>
   </channel>
 </rss>

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { Updater } from "./useUpdater";
-import { UpdateNotes } from "./UpdateNotes";
+import { UpdateNotes } from "aervorn-ui";
 
 export function UpdateDialog({ updater }: { updater: Updater }) {
   const { t, i18n } = useTranslation();

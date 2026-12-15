@@ -13,7 +13,7 @@ import { readFontFamilies } from "../../api";
 import { applyFont, applyLanguage, applyTheme, savedFont, savedLanguage, savedTheme, THEMES, type AppearanceChoice, type LanguageChoice, type ThemeChoice } from "../../preferences";
 import type { Updater } from "../../useUpdater";
 import { writeError } from "../../writeError";
-import { showToast } from "../../toast";
+import { showToast } from "aervorn-ui";
 
 interface Props {
   updater: Updater;

@@ -10,7 +10,38 @@ export interface BrowserOption {
 
 // Lues une fois pour toute l'application.
 let cache: Promise<Record<string, string>> | null = null;
-const icons = () => (cache ??= readBrowserIcons().then((found) => found ?? {}).catch(() => ((cache = null), {})));
+/** Les icônes d'app de macOS portent une ombre portée qui fait un contour sombre sur fond clair : on retire les pixels peu opaques. */
+function withoutShadow(src: string): Promise<string> {
+  return new Promise((resolve) => {
+    const image = new Image();
+    image.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const context = canvas.getContext("2d")!;
+        context.drawImage(image, 0, 0);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+        for (let i = 3; i < pixels.data.length; i += 4) if (pixels.data[i] < 140) pixels.data[i] = 0;
+        context.putImageData(pixels, 0, 0);
+        resolve(canvas.toDataURL("image/png"));
+      } catch {
+        resolve(src);
+      }
+    };
+    image.onerror = () => resolve(src);
+    image.src = src;
+  });
+}
+
+const icons = () =>
+  (cache ??= readBrowserIcons()
+    .then(async (found) => {
+      const clean: Record<string, string> = {};
+      for (const [id, src] of Object.entries(found ?? {})) clean[id] = await withoutShadow(src);
+      return clean;
+    })
+    .catch(() => ((cache = null), {})));
 
 interface Props {
   value: string;

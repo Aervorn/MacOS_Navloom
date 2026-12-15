@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { compareProfiles, readSources, type Comparison, type EchoItem, type EchoSummary, type ProfileRef, type UrlOptions } from "../../api";
 import { writeError } from "../../writeError";
-import { showToast } from "../../toast";
+import { showToast } from "aervorn-ui";
 import { VirtualList } from "../library/VirtualList";
 import { EchoApply } from "./EchoApply";
 
