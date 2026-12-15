@@ -5,7 +5,7 @@
     <link>https://github.com/Aervorn/MacOS_Navloom</link>
     <item>
       <title>Navloom 0.3.0</title>
-      <pubDate>Tue, 15 Dec 2026 07:46:42 +0000</pubDate>
+      <pubDate>Tue, 15 Dec 2026 12:42:19 +0000</pubDate>
       <sparkle:version>5</sparkle:version>
       <sparkle:shortVersionString>0.3.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.6</sparkle:minimumSystemVersion>
@@ -19,7 +19,7 @@
 <li>Les suppressions faites depuis n'importe quelle vue sont rassemblées dans un panier et appliquées en une fois.</li>
 <li>Le profil de navigateur se choisit une seule fois, dans la barre latérale, avec les icônes des navigateurs dans les listes.</li>
 <li><b>Après la mise à jour, vérifie tes Réglages :</b> ils repartent des valeurs par défaut. Si tu utilisais ton propre dossier de sauvegardes, choisis-le à nouveau.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Navloom/releases/download/v0.3.0/Navloom-0.3.0.dmg" type="application/octet-stream" sparkle:edSignature="kY0quu3pSxU+x8CaodpfiAiKILWCi2+9JUkmUyEp3d39pMB4j70PcybbyYsARwBC+H+Qm4LbYXAYUYoa9qXYDA==" length="17613143" />
+      <enclosure url="https://github.com/Aervorn/MacOS_Navloom/releases/download/v0.3.0/Navloom-0.3.0.dmg" type="application/octet-stream" sparkle:edSignature="aZjRrZeG4ugUOHO6sY2l4BGk/sLzf6X7rjQft0hlkWKnxTNzGyolPyLHRF4oqfPHrr4GJqcvndiurXPlvQY3BQ==" length="17672409" />
     </item>
   </channel>
 </rss>
