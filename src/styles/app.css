@@ -187,7 +187,7 @@ button.nav.selected { background: var(--selected); }
 .banner .button { color: var(--text); }
 .health { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--separator); }
 .stat { display: flex; flex-direction: column; justify-content: center; flex: 1 1 150px; min-width: 130px; max-width: 240px; min-height: 76px; padding: 10px 16px; text-align: left; background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-l); }
-.stat strong { font-size: 26px; line-height: 1.15; }
+.stat strong { font-size: var(--text-title); line-height: 1.15; }
 .stat.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 /* Les cinq cartes des favoris : liseré de la couleur du filtre, contour complet quand elle est choisie. */
 .stat.tool { padding-top: 9px; background: linear-gradient(var(--tool), var(--tool)) top / 100% 3px no-repeat, var(--card); }
