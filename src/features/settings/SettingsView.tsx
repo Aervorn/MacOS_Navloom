@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { Archive, RefreshCw, SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   changeBackupFolder,
@@ -88,11 +89,13 @@ export function SettingsView({ updater, version, appearance, onAppearance, heade
   );
 
   const keep = (key: "keepBeforeWrite" | "keepBeforeRestore") => (
-    <label className="setting">
+    <label className="setting-row">
       <span>{t(`settings.${key}`)}</span>
       <NumberField value={state!.settings[key]} onChange={(value) => void pruning({ [key]: value })} />
     </label>
   );
+
+  const tint = (color: string) => ({ "--tint": `var(--settings-${color})` }) as CSSProperties;
 
   return (
     <main className="main">
@@ -105,157 +108,168 @@ export function SettingsView({ updater, version, appearance, onAppearance, heade
       <div className="content settings">
         {error && <p className="banner notice">{error}</p>}
 
-        <div className="settings-grid">
-        <div>
-        <h2 className="label">{t("settings.general")}</h2>
-        <section className="card">
-          <div className="setting">
-            <span>{t("settings.appearance")}</span>
-            {choice<AppearanceChoice>(appearance, ["system", "light", "dark"], onAppearance, t("settings.appearance"))}
-          </div>
-          <div className="setting">
-            <span>{t("settings.language")}</span>
-            {choice<LanguageChoice>(
-              language,
-              ["system", "fr", "en"],
-              (v) => (applyLanguage(v), setLanguage(v), setMessage(null)),
-              t("settings.language"),
-            )}
-          </div>
-          <div className="setting">
-            <span>{t("settings.theme")}</span>
-            <select
-              aria-label={t("settings.theme")}
-              value={theme}
-              onChange={(e) => {
-                const next = e.target.value as ThemeChoice;
-                setTheme(next);
-                applyTheme(next);
-              }}
-            >
-              {THEMES.map((id) => (
-                <option key={id} value={id}>
-                  {t(`settings.theme_${id}`)}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="setting">
-            <span>{t("settings.uiFont")}</span>
-            <select
-              className="font-input"
-              aria-label={t("settings.uiFont")}
-              value={font}
-              onChange={(e) => {
-                setFont(e.target.value);
-                applyFont(e.target.value);
-              }}
-            >
-              <option value="">{t("settings.uiFontSystem")}</option>
-              {(font && !fonts.includes(font) ? [font, ...fonts] : fonts).map((f) => (
-                <option key={f} value={f}>
-                  {f}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="setting font-sample">
-            <span className="font-preview">{t("settings.uiFontSample")}</span>
-          </div>
-        </section>
-
-        <h2 className="label">{t("settings.updates")}</h2>
-        <section className="card">
-          <div className="setting">
-            <span className="row-text">
-              <span>{t("settings.version", { version })}</span>
-              {!updater.enabled && <span className="muted small">{t("update.disabled")}</span>}
-            </span>
-            <button className="button" disabled={!updater.enabled || updater.checking} onClick={() => updater.check(true)}>
-              {t(updater.checking ? "update.checking" : "update.check")}
-            </button>
-          </div>
-          <label className="setting">
-            <span>{t("settings.autoUpdate")}</span>
-            <input
-              type="checkbox"
-              checked={updater.auto}
-              disabled={!updater.enabled}
-              onChange={(e) => updater.setAuto(e.target.checked)}
-            />
-          </label>
-        </section>
-
-        </div>
-        <div>
-        <h2 className="label">{t("nav.backups")}</h2>
-        {state && (
-          <section className="card">
-            <div className="setting">
-              <span className="row-text">
-                <span>{t("settings.folder")}</span>
-                <span className="muted small path" title={state.folder}>
-                  {state.folder}
-                </span>
-              </span>
-              <button className="button" onClick={() => changeFolder(false)}>
-                {t("settings.choose")}
-              </button>
-              <button className="button" disabled={!state.settings.backupDirectory} onClick={() => changeFolder(true)}>
-                {t("settings.default")}
-              </button>
-              <button className="button" onClick={() => run(openBackupFolder)}>
-                {t("settings.show")}
-              </button>
-            </div>
-            {left > 0 && (
-              <div className="setting">
-                <span className="notice">{t("settings.left", { count: left })}</span>
-                <button className="button" onClick={() => setLeft(0)}>
-                  {t("settings.keepThere")}
-                </button>
-                <button
-                  className="button primary"
-                  onClick={() =>
-                    run(async () => {
-                      const count = await moveBackups();
-                      setLeft(0);
-                      setMessage(t("settings.moved", { count }));
-                    })
-                  }
-                >
-                  {t("settings.move")}
-                </button>
-              </div>
-            )}
-            <label className="setting">
-              <span>{t("settings.autoPrune")}</span>
-              <input type="checkbox" checked={state.settings.autoPrune} onChange={(e) => pruning({ autoPrune: e.target.checked })} />
-            </label>
-            {state.settings.autoPrune && (
-              <>
-                {keep("keepBeforeWrite")}
-                {keep("keepBeforeRestore")}
-                <div className="setting">
-                  <span className="muted small">{t("settings.cleanHint")}</span>
-                  <button
-                    className="button"
-                    onClick={() =>
-                      run(async () => {
-                        const count = await cleanBackups();
-                        setMessage(count ? t("settings.cleaned", { count }) : t("settings.nothing"));
-                      })
-                    }
+        <div className="settings-columns">
+          <div className="settings-column">
+            <section className="setting-panel" style={tint("blue")}>
+              <h2>
+                <SlidersHorizontal size={17} /> {t("settings.general")}
+              </h2>
+              <div className="setting-group">
+                <span className="setting-title">{t("settings.groupAppearance")}</span>
+                <div className="setting-row">
+                  <span>{t("settings.appearance")}</span>
+                  {choice<AppearanceChoice>(appearance, ["system", "light", "dark"], onAppearance, t("settings.appearance"))}
+                </div>
+                <div className="setting-row">
+                  <span>{t("settings.theme")}</span>
+                  <select
+                    aria-label={t("settings.theme")}
+                    value={theme}
+                    onChange={(e) => {
+                      const next = e.target.value as ThemeChoice;
+                      setTheme(next);
+                      applyTheme(next);
+                    }}
                   >
-                    {t("settings.clean")}
+                    {THEMES.map((id) => (
+                      <option key={id} value={id}>
+                        {t(`settings.theme_${id}`)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="setting-row">
+                  <span>{t("settings.language")}</span>
+                  {choice<LanguageChoice>(
+                    language,
+                    ["system", "fr", "en"],
+                    (v) => (applyLanguage(v), setLanguage(v), setMessage(null)),
+                    t("settings.language"),
+                  )}
+                </div>
+              </div>
+              <div className="setting-group">
+                <span className="setting-title">{t("settings.groupFont")}</span>
+                <div className="setting-row">
+                  <span>{t("settings.uiFont")}</span>
+                  <select
+                    className="font-input"
+                    aria-label={t("settings.uiFont")}
+                    value={font}
+                    onChange={(e) => {
+                      setFont(e.target.value);
+                      applyFont(e.target.value);
+                    }}
+                  >
+                    <option value="">{t("settings.uiFontSystem")}</option>
+                    {(font && !fonts.includes(font) ? [font, ...fonts] : fonts).map((f) => (
+                      <option key={f} value={f}>
+                        {f}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <span className="font-preview">{t("settings.uiFontSample")}</span>
+              </div>
+            </section>
+          </div>
+
+          <div className="settings-column">
+            {state && (
+              <section className="setting-panel" style={tint("purple")}>
+                <h2>
+                  <Archive size={17} /> {t("nav.backups")}
+                </h2>
+                <div className="setting-group">
+                  <div className="setting-row">
+                    <span>{t("settings.folder")}</span>
+                    <input className="setting-path-field" readOnly value={state.folder} title={state.folder} aria-label={t("settings.folder")} />
+                  </div>
+                  <div className="setting-inline">
+                    <button className="button" onClick={() => changeFolder(false)}>
+                      {t("settings.choose")}
+                    </button>
+                    <button className="button" disabled={!state.settings.backupDirectory} onClick={() => changeFolder(true)}>
+                      {t("settings.default")}
+                    </button>
+                    <button className="button" onClick={() => run(openBackupFolder)}>
+                      {t("settings.show")}
+                    </button>
+                  </div>
+                  {left > 0 && (
+                    <>
+                      <span className="notice">{t("settings.left", { count: left })}</span>
+                      <div className="setting-inline">
+                        <button className="button" onClick={() => setLeft(0)}>
+                          {t("settings.keepThere")}
+                        </button>
+                        <button
+                          className="button primary"
+                          onClick={() =>
+                            run(async () => {
+                              const count = await moveBackups();
+                              setLeft(0);
+                              setMessage(t("settings.moved", { count }));
+                            })
+                          }
+                        >
+                          {t("settings.move")}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+                <div className="setting-group">
+                  <label className="setting-toggle">
+                    <input type="checkbox" checked={state.settings.autoPrune} onChange={(e) => pruning({ autoPrune: e.target.checked })} />
+                    <span>{t("settings.autoPrune")}</span>
+                  </label>
+                  {state.settings.autoPrune && (
+                    <>
+                      {keep("keepBeforeWrite")}
+                      {keep("keepBeforeRestore")}
+                      <div className="setting-row">
+                        <span className="setting-footer">{t("settings.cleanHint")}</span>
+                        <button
+                          className="button"
+                          onClick={() =>
+                            run(async () => {
+                              const count = await cleanBackups();
+                              setMessage(count ? t("settings.cleaned", { count }) : t("settings.nothing"));
+                            })
+                          }
+                        >
+                          {t("settings.clean")}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+                <p className="setting-footer">{t("settings.hint")}</p>
+              </section>
+            )}
+
+            <section className="setting-panel" style={tint("green")}>
+              <h2>
+                <RefreshCw size={17} /> {t("settings.updates")}
+              </h2>
+              <div className="setting-group">
+                <div className="setting-row">
+                  <span className="row-text">
+                    <span>{t("settings.version", { version })}</span>
+                    {!updater.enabled && <span className="setting-footer">{t("update.disabled")}</span>}
+                  </span>
+                  <button className="button" disabled={!updater.enabled || updater.checking} onClick={() => updater.check(true)}>
+                    {t(updater.checking ? "update.checking" : "update.check")}
                   </button>
                 </div>
-              </>
-            )}
-          </section>
-        )}
-        <p className="muted small settings-hint">{t("settings.hint")}</p>
-        </div>
+                <label className="setting-toggle">
+                  <input type="checkbox" checked={updater.auto} disabled={!updater.enabled} onChange={(e) => updater.setAuto(e.target.checked)} />
+                  <span>{t("settings.autoUpdate")}</span>
+                </label>
+              </div>
+            </section>
+          </div>
         </div>
       </div>
     </main>

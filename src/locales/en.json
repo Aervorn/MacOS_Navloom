@@ -315,6 +315,8 @@
   "settings": {
     "general": "General",
     "appearance": "Appearance",
+    "groupAppearance": "Appearance",
+    "groupFont": "Font",
     "language": "Language",
     "theme": "Color theme",
     "theme_system": "macOS color",

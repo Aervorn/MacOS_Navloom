@@ -315,6 +315,8 @@
   "settings": {
     "general": "Général",
     "appearance": "Apparence",
+    "groupAppearance": "Apparence",
+    "groupFont": "Police",
     "language": "Langue",
     "theme": "Thème de couleur",
     "theme_system": "Couleur de macOS",
