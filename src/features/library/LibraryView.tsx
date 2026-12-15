@@ -1,3 +1,4 @@
+import { showToast } from "../../toast";
 import { BrowserSelect } from "../../BrowserSelect";
 import { FileDown, Globe, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
@@ -77,6 +78,12 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
   const findings = links.result?.findings;
   const [basket, setBasket] = useState<Set<string>>(new Set());
   const [removed, setRemoved] = useState<number | null>(null);
+  useEffect(() => {
+    if (written !== null) showToast(t("icons.done", { count: written }));
+  }, [written, t]);
+  useEffect(() => {
+    if (removed !== null) showToast(t("basket.done", { count: removed }));
+  }, [removed, t]);
 
   const profile = profiles?.find((p) => p.id === profileId);
 
@@ -233,16 +240,6 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
         </div>
       )}
       {error && <p className="banner notice">{error}</p>}
-      {written !== null && (
-        <p className="banner done" role="status">
-          {t("icons.done", { count: written })}
-        </p>
-      )}
-      {removed !== null && (
-        <p className="banner done" role="status">
-          {t("basket.done", { count: removed })}
-        </p>
-      )}
 
       {counts && library && (
         <div className="health">

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { deleteBackup, listBackups, openBackupFolder, readSources, restoreBackup, revealBackup, type Backup, type ProfileRef } from "../../api";
 import { useWriteStatus } from "../../useWriteStatus";
 import { writeError } from "../../writeError";
+import { showToast } from "../../toast";
 
 const tools: Record<string, string> = { faviconsync: "FaviconSync", twins: "Twins", ghosts: "Ghosts", echo: "Echo" };
 
@@ -17,6 +18,9 @@ export function BackupsView({ headerExtra, onRestored }: { headerExtra: ReactNod
   const [pending, setPending] = useState<Backup | null>(null);
   const [writing, setWriting] = useState(false);
   const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    if (restored) showToast(t("backups.restored"));
+  }, [restored, t]);
   const [error, setError] = useState<string | null>(null);
   const status = useWriteStatus(pending ? profileId : null);
 
@@ -85,11 +89,6 @@ export function BackupsView({ headerExtra, onRestored }: { headerExtra: ReactNod
       </header>
 
       {error && <p className="banner notice">{error}</p>}
-      {restored && (
-        <p className="banner done" role="status">
-          {t("backups.restored")}
-        </p>
-      )}
 
       <div className="backups">
         {backups?.length === 0 && <p className="empty">{t("backups.empty")}</p>}

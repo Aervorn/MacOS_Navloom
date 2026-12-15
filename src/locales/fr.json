@@ -1,5 +1,6 @@
 {
   "nav": {
+    "version": "Version",
     "bookmarks": "Favoris",
     "between": "Entre navigateurs",
     "all": "Tous les favoris",
@@ -10,6 +11,7 @@
     "backups": "Sauvegardes",
     "settings": "Réglages",
     "version": "Version",
+    "reveal": "Afficher le dossier des sauvegardes",
     "guide": "Limites et aide",
     "summary_one": "{{count}} favori",
     "summary_other": "{{count}} favoris"
@@ -314,6 +316,17 @@
     "general": "Général",
     "appearance": "Apparence",
     "language": "Langue",
+    "theme": "Thème de couleur",
+    "theme_system": "Couleur de macOS",
+    "theme_aurora": "Aurore",
+    "theme_ocean": "Océan",
+    "theme_forest": "Forêt",
+    "theme_sunset": "Crépuscule",
+    "theme_rose": "Rose",
+    "theme_graphite": "Graphite",
+    "uiFont": "Police de l'interface",
+    "uiFontSystem": "Police de macOS",
+    "uiFontSample": "Portez ce vieux whisky au juge blond qui fume.",
     "system": "Système",
     "light": "Clair",
     "dark": "Sombre",
@@ -344,6 +357,7 @@
   },
   "update": {
     "check": "Rechercher les mises à jour",
+    "rest": "Mises à jour",
     "checking": "Recherche…",
     "row": "Mise à jour {{version}}",
     "available": "Navloom {{version}} est disponible",
@@ -352,6 +366,7 @@
     "restart": "L'app se relancera après l'installation.",
     "install": "Installer",
     "installing": "Installation…",
+    "notes": "Nouveautés",
     "later": "Plus tard",
     "ok": "OK",
     "disabled": "Désactivées dans les versions de test."
@@ -359,7 +374,7 @@
   "about": {
     "title": "À propos de Navloom",
     "pitch": "Des outils pour garder en forme les favoris et les onglets de tes navigateurs.",
-    "localTitle": "100 % local",
+    "localTitle": "Tes données restent sur ton Mac",
     "localText": "Pas de compte, pas de télémétrie. Tout se passe sur ton Mac, avec une sauvegarde avant chaque écriture.",
     "credits": "Créé par Aervorn, avec l'aide de Claude.",
     "stack": "Fait avec Tauri, Rust et React · Mises à jour : plugin updater de Tauri",

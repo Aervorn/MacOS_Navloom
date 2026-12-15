@@ -1,5 +1,6 @@
 //! Commandes Tauri : de simples relais vers `navloom-core`.
 
+mod fonts;
 mod menu;
 mod updates;
 mod window_frame;
@@ -39,6 +40,15 @@ async fn background<T: Send + 'static>(
     work: impl FnOnce() -> Result<T, String> + Send + 'static,
 ) -> Result<T, String> {
     tauri::async_runtime::spawn_blocking(work).await.map_err(|e| e.to_string())?
+}
+
+/// Familles de polices installées sur le Mac, pour le réglage de la police de l'interface
+#[tauri::command]
+async fn font_families(app: tauri::AppHandle) -> Result<Vec<String>, String> {
+    let home = app.path().home_dir().map_err(|e| e.to_string())?;
+    let dirs = fonts::font_dirs(&home);
+    // Quelques centaines de fichiers : hors du fil principal
+    tauri::async_runtime::spawn_blocking(move || fonts::families(&dirs)).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -401,6 +411,7 @@ pub fn run() {
             ferry_plan,
             ferry_transfer,
             page_icons,
+            font_families,
             ferry_open,
             open_automation_settings,
             save_report,

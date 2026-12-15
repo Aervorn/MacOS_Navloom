@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { compareProfiles, readSources, type Comparison, type EchoItem, type EchoSummary, type ProfileRef, type UrlOptions } from "../../api";
 import { writeError } from "../../writeError";
+import { showToast } from "../../toast";
 import { VirtualList } from "../library/VirtualList";
 import { EchoApply } from "./EchoApply";
 
@@ -64,6 +65,21 @@ export function EchoView({ headerExtra, onWritten }: { headerExtra: ReactNode; o
   }, [sourceId, targetId, match, options, round, t]);
 
   useEffect(() => setDone(null), [sourceId, targetId, mode]);
+  useEffect(() => {
+    if (!done) return;
+    showToast(
+      [
+        t("echo.doneAdded", { count: done.added }),
+        done.removed > 0 && t("echo.doneRemoved", { count: done.removed }),
+        done.iconsCopied > 0 && t("echo.doneIcons", { count: done.iconsCopied }),
+        done.iconsMissing > 0 && t("echo.doneMissing", { count: done.iconsMissing }),
+        done.iconsNote && t(`echo.note_${done.iconsNote}`),
+        t("echo.doneBackup"),
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+  }, [done, t]);
 
   const source = profiles?.find((p) => p.id === sourceId);
   const target = profiles?.find((p) => p.id === targetId);
@@ -155,20 +171,6 @@ export function EchoView({ headerExtra, onWritten }: { headerExtra: ReactNode; o
       {sourceId && sourceId === targetId && <p className="banner notice">{t("write.sameProfile")}</p>}
       {comparison?.targetSync === "enabled" && <p className="banner notice">{t("echo.sync")}</p>}
 
-      {done && (
-        <p className="banner done" role="status">
-          {[
-            t("echo.doneAdded", { count: done.added }),
-            done.removed > 0 && t("echo.doneRemoved", { count: done.removed }),
-            done.iconsCopied > 0 && t("echo.doneIcons", { count: done.iconsCopied }),
-            done.iconsMissing > 0 && t("echo.doneMissing", { count: done.iconsMissing }),
-            done.iconsNote && t(`echo.note_${done.iconsNote}`),
-            t("echo.doneBackup"),
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        </p>
-      )}
 
       {comparison && (
         <div className="health">

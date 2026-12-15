@@ -5,15 +5,17 @@ import { useTranslation } from "react-i18next";
 import { Archive, CircleHelp, Copy, ImageOff, Library, Link2Off, Moon, Radio, RefreshCw, Settings, Ship, Sun, Wrench } from "lucide-react";
 import { AboutDialog } from "./AboutDialog";
 import { GuideView } from "./features/guide/GuideView";
-import { setMenuLanguage } from "./api";
+import { openBackupFolder, setMenuLanguage } from "./api";
 import { EchoView } from "./features/echo/EchoView";
 import { BackupsView } from "./features/backups/BackupsView";
 import { FerryView } from "./features/ferry/FerryView";
 import { SettingsView } from "./features/settings/SettingsView";
-import { filterColors } from "./filterColors";
+import { filterColors, navColors } from "./filterColors";
+import { Keys } from "./Keys";
 import { UpdateDialog } from "./UpdateDialog";
+import { Toaster } from "./toast";
 import { useUpdater } from "./useUpdater";
-import { applyAppearance, savedAppearance, type AppearanceChoice } from "./preferences";
+import { applyAppearance, applyFont, applyTheme, savedAppearance, savedFont, savedTheme, type AppearanceChoice } from "./preferences";
 import { LibraryView, type Counts, type Filter } from "./features/library/LibraryView";
 
 /** Une entrée de la barre latérale. */
@@ -24,6 +26,8 @@ function Nav(props: {
   count?: number | null;
   /** Pied de barre : texte atténué, comme dans Flux. */
   footer?: boolean;
+  /** Raccourci affiché à droite, en touches séparées (« ⌘, »). */
+  shortcut?: string;
   selected: boolean;
   onClick: () => void;
 }) {
@@ -33,6 +37,7 @@ function Nav(props: {
       <Icon size={15} color={props.color} strokeWidth={props.footer ? 1.75 : 2} />
       {props.label}
       {!!props.count && <span className="count">{props.count}</span>}
+      {props.shortcut && <Keys combo={props.shortcut} />}
     </button>
   );
 }
@@ -52,7 +57,7 @@ export default function App() {
     const unlisten = listen<string>("menu", ({ payload }) => {
       if (payload === "about") setAboutOpen(true);
       else if (payload === "settings") setView("settings");
-      else if (payload === "check-updates") checkNow();
+      else if (payload === "check-updates") checkNow(true);
     });
     return () => void unlisten.then((off) => off());
   }, [checkNow]);
@@ -72,7 +77,11 @@ export default function App() {
     applyAppearance(next);
   };
   // La fenêtre native reprend le choix enregistré.
-  useEffect(() => applyAppearance(savedAppearance()), []);
+  useEffect(() => {
+    applyAppearance(savedAppearance());
+    applyTheme(savedTheme());
+    applyFont(savedFont());
+  }, []);
   const dark = appearance === "system" ? window.matchMedia("(prefers-color-scheme: dark)").matches : appearance === "dark";
 
   const showFilter = (next: Filter) => {
@@ -93,44 +102,51 @@ export default function App() {
   return (
     <div className="shell">
       <nav className="sidebar">
-        {/* Place des boutons rouge/jaune/vert, puis le nom de l'app comme dans Flux */}
+        {/* Place des boutons rouge/jaune/vert de la fenêtre, et zone pour la déplacer */}
         <div className="titlebar-space" data-tauri-drag-region />
-        <div className="brand" data-tauri-drag-region>Navloom</div>
-        <div className="label">{t("nav.bookmarks")}</div>
-        <div className="sidebar-profile" ref={setProfileSlot} />
-        {bookmarkNav("all", Library)}
-        {bookmarkNav("fix", Wrench)}
-        {bookmarkNav("noIcon", ImageOff)}
-        {bookmarkNav("duplicates", Copy)}
-        {bookmarkNav("dead", Link2Off)}
-        <div className="label">{t("nav.between")}</div>
-        <Nav icon={Radio} color="#f59e0b" label="Echo" selected={view === "echo"} onClick={() => setView("echo")} />
-        <Nav icon={Ship} color="#818cf8" label="Ferry" count={tabCount} selected={view === "ferry"} onClick={() => setView("ferry")} />
-        <div className="spacer" />
-        <div className="sidebar-separator" role="separator" />
-        <Nav footer icon={CircleHelp} label={t("nav.guide")} selected={view === "guide"} onClick={() => setView("guide")} />
-        <Nav footer icon={Archive} label={t("nav.backups")} selected={view === "backups"} onClick={() => setView("backups")} />
-        <Nav footer icon={Settings} label={t("nav.settings")} selected={view === "settings"} onClick={() => setView("settings")} />
-        <button
-          className={updater.version ? "nav footer update" : "nav footer"}
-          disabled={!updater.enabled || updater.checking}
-          title={t(updater.enabled ? "update.check" : "update.disabled")}
-          onClick={updater.version ? updater.open : updater.check}
-        >
-          <RefreshCw size={15} strokeWidth={1.75} />
-          {updater.version
-            ? t("update.row", { version: updater.version })
-            : updater.checking
-              ? t("update.checking")
-              : t("nav.version")}
-          <span className="count">{version}</span>
-        </button>
-        <div className="app-card">
-          <span className="monogram">Nv</span>
-          <div>
-            <strong>Navloom</strong>
-            <div className="muted small">{counts?.all != null ? t("nav.summary", { count: counts.all }) : "\u00a0"}</div>
-          </div>
+        <div className="sidebar-list">
+          <div className="label">{t("nav.bookmarks")}</div>
+          <div className="sidebar-profile" ref={setProfileSlot} />
+          {bookmarkNav("all", Library)}
+          {bookmarkNav("fix", Wrench)}
+          {bookmarkNav("noIcon", ImageOff)}
+          {bookmarkNav("duplicates", Copy)}
+          {bookmarkNav("dead", Link2Off)}
+          <div className="label">{t("nav.between")}</div>
+          <Nav icon={Radio} color={navColors.echo} label="Echo" selected={view === "echo"} onClick={() => setView("echo")} />
+          <Nav icon={Ship} color={navColors.ferry} label="Ferry" count={tabCount} selected={view === "ferry"} onClick={() => setView("ferry")} />
+        </div>
+        <div className="sidebar-footer">
+          <Nav footer icon={CircleHelp} label={t("nav.guide")} selected={view === "guide"} onClick={() => setView("guide")} />
+          <Nav footer icon={Archive} label={t("nav.backups")} selected={view === "backups"} onClick={() => setView("backups")} />
+          <Nav footer icon={Settings} label={t("nav.settings")} shortcut="⌘," selected={view === "settings"} onClick={() => setView("settings")} />
+          <button
+            className={updater.version ? "nav footer update" : "nav footer"}
+            disabled={!updater.enabled || updater.checking}
+            title={updater.enabled ? t("settings.version", { version }) : t("update.disabled")}
+            onClick={updater.version ? updater.open : () => updater.check()}
+          >
+            {updater.version ? <span className="update-dot" /> : <RefreshCw size={15} strokeWidth={1.75} />}
+            <span className="nav-label">
+              {updater.version
+                ? t("update.row", { version: updater.version })
+                : !updater.enabled
+                  ? t("nav.version")
+                  : updater.checking
+                    ? t("update.checking")
+                    : updater.upToDate
+                      ? t("update.upToDate")
+                      : t("update.rest")}
+            </span>
+            {!updater.version && <span className="count">{version}</span>}
+          </button>
+          <button className="app-card" title={t("nav.reveal")} onClick={() => void openBackupFolder().catch(() => undefined)}>
+            <span className="monogram">Nv</span>
+            <div>
+              <strong>Navloom</strong>
+              <div className="muted small">{counts?.all != null ? t("nav.summary", { count: counts.all }) : "\u00a0"}</div>
+            </div>
+          </button>
         </div>
       </nav>
 
@@ -146,6 +162,7 @@ export default function App() {
       {view === "guide" && <GuideView headerExtra={themeButton} />}
       {view === "backups" && <BackupsView headerExtra={themeButton} onRestored={() => setRevision((n) => n + 1)} />}
       <UpdateDialog updater={updater} />
+      <Toaster />
       {aboutOpen && <AboutDialog version={version} onClose={() => setAboutOpen(false)} />}
     </div>
   );

@@ -2,6 +2,7 @@
 //! publique de `tauri.conf.json`. Désactivées hors de l'app publiée (développement et app de test),
 //! qui sinon se remplaceraient par la release.
 
+use serde::Serialize;
 use tauri::AppHandle;
 use tauri_plugin_updater::{Update, UpdaterExt};
 
@@ -18,13 +19,22 @@ pub fn updates_enabled(app: AppHandle) -> bool {
     enabled(&app)
 }
 
-/// La version proposée, ou rien si l'app est à jour.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateInfo {
+    version: String,
+    /// Notes de version, en anglais et en français (sections `<!-- lang:xx -->`) : l'interface
+    /// affiche celles de la langue choisie.
+    notes: String,
+}
+
+/// La version proposée avec ses notes, ou rien si l'app est à jour.
 #[tauri::command]
-pub async fn update_check(app: AppHandle) -> Result<Option<String>, String> {
+pub async fn update_check(app: AppHandle) -> Result<Option<UpdateInfo>, String> {
     if !enabled(&app) {
         return Ok(None);
     }
-    Ok(available(&app).await?.map(|u| u.version))
+    Ok(available(&app).await?.map(|u| UpdateInfo { version: u.version, notes: u.body.unwrap_or_default() }))
 }
 
 /// Télécharge, installe puis relance l'app.

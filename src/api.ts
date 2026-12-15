@@ -41,6 +41,7 @@ export interface Target {
   name: string;
 }
 
+export const readFontFamilies = () => invoke<string[]>("font_families");
 export const readBrowserIcons = () => invoke<Record<string, string>>("browser_icons");
 
 export interface TransferOptions {
@@ -253,7 +254,12 @@ export const cleanBackups = () => invoke<number>("backups_clean");
 export const deleteBackup = (profileId: string, backupId: string) => invoke<void>("backup_delete", { profileId, backupId });
 
 export const updatesEnabled = () => invoke<boolean>("updates_enabled");
-export const checkUpdate = () => invoke<string | null>("update_check");
+export interface UpdateInfo {
+  version: string;
+  /** Notes de version, dans les deux langues (sections `<!-- lang:xx -->`). */
+  notes: string;
+}
+export const checkUpdate = () => invoke<UpdateInfo | null>("update_check");
 export const installUpdate = () => invoke<void>("update_install");
 
 export const supportedBrowsers = () => invoke<string[]>("supported_browsers");

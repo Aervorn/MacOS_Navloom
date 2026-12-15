@@ -1,5 +1,6 @@
 {
   "nav": {
+    "version": "Version",
     "bookmarks": "Bookmarks",
     "between": "Between browsers",
     "all": "All bookmarks",
@@ -10,6 +11,7 @@
     "backups": "Backups",
     "settings": "Settings",
     "version": "Version",
+    "reveal": "Show the backups folder",
     "guide": "Limits & help",
     "summary_one": "{{count}} bookmark",
     "summary_other": "{{count}} bookmarks"
@@ -314,6 +316,17 @@
     "general": "General",
     "appearance": "Appearance",
     "language": "Language",
+    "theme": "Color theme",
+    "theme_system": "macOS color",
+    "theme_aurora": "Aurora",
+    "theme_ocean": "Ocean",
+    "theme_forest": "Forest",
+    "theme_sunset": "Sunset",
+    "theme_rose": "Rose",
+    "theme_graphite": "Graphite",
+    "uiFont": "Interface font",
+    "uiFontSystem": "macOS font",
+    "uiFontSample": "The quick brown fox jumps over the lazy dog.",
     "system": "System",
     "light": "Light",
     "dark": "Dark",
@@ -344,6 +357,7 @@
   },
   "update": {
     "check": "Check for updates",
+    "rest": "Updates",
     "checking": "Checking…",
     "row": "Update {{version}}",
     "available": "Navloom {{version}} is available",
@@ -352,6 +366,7 @@
     "restart": "The app will restart after installing.",
     "install": "Install",
     "installing": "Installing…",
+    "notes": "What's new",
     "later": "Later",
     "ok": "OK",
     "disabled": "Turned off in test builds."
@@ -359,7 +374,7 @@
   "about": {
     "title": "About Navloom",
     "pitch": "Tools to keep the bookmarks and tabs of your browsers in shape.",
-    "localTitle": "100% local",
+    "localTitle": "Your data stays on your Mac",
     "localText": "No account, no telemetry. Everything happens on your Mac, with a backup before every write.",
     "credits": "Created by Aervorn, with Claude’s help.",
     "stack": "Made with Tauri, Rust and React · Updates: Tauri’s updater plugin",

@@ -9,9 +9,11 @@ import {
   setPruning,
   type SettingsState,
 } from "../../api";
-import { applyLanguage, savedLanguage, type AppearanceChoice, type LanguageChoice } from "../../preferences";
+import { readFontFamilies } from "../../api";
+import { applyFont, applyLanguage, applyTheme, savedFont, savedLanguage, savedTheme, THEMES, type AppearanceChoice, type LanguageChoice, type ThemeChoice } from "../../preferences";
 import type { Updater } from "../../useUpdater";
 import { writeError } from "../../writeError";
+import { showToast } from "../../toast";
 
 interface Props {
   updater: Updater;
@@ -43,11 +45,20 @@ function NumberField({ value, onChange }: { value: number; onChange: (value: num
 export function SettingsView({ updater, version, appearance, onAppearance, headerExtra }: Props) {
   const { t } = useTranslation();
   const [language, setLanguage] = useState(savedLanguage);
+  const [theme, setTheme] = useState<ThemeChoice>(savedTheme);
+  const [font, setFont] = useState(savedFont);
+  const [fonts, setFonts] = useState<string[]>([]);
+  useEffect(() => {
+    readFontFamilies().then(setFonts).catch(() => setFonts([]));
+  }, []);
   const [state, setState] = useState<SettingsState | null>(null);
   /** Sauvegardes restées dans l'ancien dossier, en attente d'une décision. */
   const [left, setLeft] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (message) showToast(message);
+  }, [message]);
 
   const run = (action: () => Promise<unknown>) => {
     setMessage(null);
@@ -93,11 +104,6 @@ export function SettingsView({ updater, version, appearance, onAppearance, heade
 
       <div className="content settings">
         {error && <p className="banner notice">{error}</p>}
-        {message && (
-          <p className="banner done" role="status">
-            {message}
-          </p>
-        )}
 
         <div className="settings-grid">
         <div>
@@ -116,6 +122,46 @@ export function SettingsView({ updater, version, appearance, onAppearance, heade
               t("settings.language"),
             )}
           </div>
+          <div className="setting">
+            <span>{t("settings.theme")}</span>
+            <select
+              aria-label={t("settings.theme")}
+              value={theme}
+              onChange={(e) => {
+                const next = e.target.value as ThemeChoice;
+                setTheme(next);
+                applyTheme(next);
+              }}
+            >
+              {THEMES.map((id) => (
+                <option key={id} value={id}>
+                  {t(`settings.theme_${id}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="setting">
+            <span>{t("settings.uiFont")}</span>
+            <select
+              className="font-input"
+              aria-label={t("settings.uiFont")}
+              value={font}
+              onChange={(e) => {
+                setFont(e.target.value);
+                applyFont(e.target.value);
+              }}
+            >
+              <option value="">{t("settings.uiFontSystem")}</option>
+              {(font && !fonts.includes(font) ? [font, ...fonts] : fonts).map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="setting font-sample">
+            <span className="font-preview">{t("settings.uiFontSample")}</span>
+          </div>
         </section>
 
         <h2 className="label">{t("settings.updates")}</h2>
@@ -125,7 +171,7 @@ export function SettingsView({ updater, version, appearance, onAppearance, heade
               <span>{t("settings.version", { version })}</span>
               {!updater.enabled && <span className="muted small">{t("update.disabled")}</span>}
             </span>
-            <button className="button" disabled={!updater.enabled || updater.checking} onClick={updater.check}>
+            <button className="button" disabled={!updater.enabled || updater.checking} onClick={() => updater.check(true)}>
               {t(updater.checking ? "update.checking" : "update.check")}
             </button>
           </div>
