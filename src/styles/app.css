@@ -70,7 +70,7 @@ button.nav.footer:not(:disabled):hover { background: var(--hover); color: var(--
   border-radius: var(--radius-m);
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--accent);
-  font-size: 12px;
+  font-size: var(--text-12);
   font-weight: 600;
 }
 
@@ -142,7 +142,7 @@ h2 { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 10px; font-s
   box-shadow: var(--shadow-card);
 }
 .card-title { display: flex; align-items: center; gap: 8px; padding: 9px 12px; font-weight: 600; }
-.chip { padding: 1px 8px; border-radius: 20px; background: var(--chip-bg); font-size: var(--text-s); font-weight: 500; }
+.chip { padding: 1px 8px; border-radius: 999px; background: var(--chip-bg); font-size: var(--text-s); font-weight: 500; }
 .row { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-top: 1px solid var(--separator); }
 .row-text { min-width: 0; }
 .row-text div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -278,7 +278,7 @@ button.nav.selected { background: var(--selected); }
 .ferry-count { margin: 0 0 10px; }
 
 /* Synchro des favoris active : à droite des cartes, cliquable vers l'explication */
-.sync-note { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); font-size: var(--text-s); font-weight: 500; }
+.sync-note { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); font-size: var(--text-s); font-weight: 500; }
 .sync-note:hover { background: color-mix(in srgb, var(--warning) 22%, transparent); }
 
 /* À propos */
