@@ -4,22 +4,26 @@
     <title>Navloom</title>
     <link>https://github.com/Aervorn/MacOS_Navloom</link>
     <item>
-      <title>Navloom 0.3.0</title>
-      <pubDate>Tue, 15 Dec 2026 12:42:19 +0000</pubDate>
-      <sparkle:version>5</sparkle:version>
-      <sparkle:shortVersionString>0.3.0</sparkle:shortVersionString>
+      <title>Navloom 0.3.1</title>
+      <pubDate>Mon, 28 Dec 2026 20:45:24 +0000</pubDate>
+      <sparkle:version>6</sparkle:version>
+      <sparkle:shortVersionString>0.3.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.6</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li>Navloom has been rebuilt with Tauri, Rust and React, with a new interface, light or dark.</li>
-<li>The bookmark tools are now views of a single library: <b>All bookmarks</b>, <b>To fix</b>, <b>No icon</b>, <b>Duplicates</b> and <b>Dead links</b>, with details for each bookmark.</li>
-<li>Deletions from any view are collected in a basket and done in one go.</li>
-<li>The browser profile is chosen once, in the sidebar, with browser icons in the lists.</li>
-<li><b>After updating, check your Settings:</b> they start from the defaults again. If you used your own backup folder, choose it again.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li>Navloom a été reconstruit avec Tauri, Rust et React, avec une nouvelle interface, claire ou sombre.</li>
-<li>Les outils sur les favoris sont devenus des vues d'une même bibliothèque : <b>Tous les favoris</b>, <b>À corriger</b>, <b>Sans icône</b>, <b>Doublons</b> et <b>Liens morts</b>, avec le détail de chaque favori.</li>
-<li>Les suppressions faites depuis n'importe quelle vue sont rassemblées dans un panier et appliquées en une fois.</li>
-<li>Le profil de navigateur se choisit une seule fois, dans la barre latérale, avec les icônes des navigateurs dans les listes.</li>
-<li><b>Après la mise à jour, vérifie tes Réglages :</b> ils repartent des valeurs par défaut. Si tu utilisais ton propre dossier de sauvegardes, choisis-le à nouveau.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Navloom/releases/download/v0.3.0/Navloom-0.3.0.dmg" type="application/octet-stream" sparkle:edSignature="aZjRrZeG4ugUOHO6sY2l4BGk/sLzf6X7rjQft0hlkWKnxTNzGyolPyLHRF4oqfPHrr4GJqcvndiurXPlvQY3BQ==" length="17672409" />
+      <description><![CDATA[<ul><li>The “basket” is gone: you now <b>mark</b> bookmarks for deletion, then delete them in one go.</li>
+<li>New update window, the same as in my other apps: offered version, installed version and what's new. The result of a check appears as a brief message.</li>
+<li>Error messages are translated and clearer. In Ferry, a window that doesn't open is no longer reported as a reading problem.</li>
+<li><b>Keep one of each</b> takes into account the copies you already marked, and a link that responds again is no longer marked for deletion.</li>
+<li>Local network: devices with a short name (<code>http://nas:5000</code>) or an IPv6 address are recognized, for icons and for links.</li>
+<li><b>Stop</b> interrupts a check right away, even between the two passes.</li>
+<li>“Bookmark sync is on” opens the explanation directly, Esc always closes windows, and several small display glitches are fixed.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li>Le « panier » disparaît : on <b>marque</b> maintenant les favoris « à supprimer », puis on les supprime en une fois.</li>
+<li>Nouvelle fenêtre de mise à jour, la même que dans mes autres applis : version proposée, version installée et nouveautés. Le résultat d'une recherche s'affiche en message bref.</li>
+<li>Les messages d'erreur sont traduits et plus clairs. Dans Ferry, une fenêtre qui ne s'ouvre pas n'est plus annoncée comme un problème de lecture.</li>
+<li><b>Garder 1 exemplaire de chaque</b> tient compte des copies que tu as déjà marquées, et un lien qui répond à nouveau n'est plus marqué à supprimer.</li>
+<li>Réseau local : les appareils désignés par un nom court (<code>http://nas:5000</code>) ou une adresse IPv6 sont reconnus, pour les icônes comme pour les liens.</li>
+<li><b>Arrêter</b> interrompt tout de suite une vérification, même entre les deux passages.</li>
+<li>« Synchro des favoris active » ouvre directement l'explication, Échap ferme toujours les fenêtres, et plusieurs petits défauts d'affichage sont corrigés.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Navloom/releases/download/v0.3.1/Navloom-0.3.1.dmg" type="application/octet-stream" sparkle:edSignature="tkfSKYedlmAS5jbdfwaRMyrLz36QLmd8TN0tyCGPoqWYP1VoBTGY2NAsMyOjP5XtMJqhI8CvW8JCIFKST2a3Cg==" length="17671214" />
     </item>
   </channel>
 </rss>
