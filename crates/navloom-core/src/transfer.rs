@@ -327,7 +327,7 @@ fn close_originals(origins: Vec<Origin>, target: &Browser) -> CloseSummary {
 
 /// Ouvre les fenêtres prévues ; `progress` reçoit le nombre de fenêtres traitées.
 pub fn run(request: &Request, progress: impl Fn(usize)) -> Result<Summary, String> {
-    let target = browser(&request.target_id).ok_or("navigateur inconnu")?;
+    let target = browser(&request.target_id).ok_or("unknownBrowser")?;
     let plan = plan(request);
     let mut summary = Summary {
         browser_name: target.name,

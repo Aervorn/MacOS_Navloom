@@ -1,6 +1,7 @@
 import { Check as CheckIcon, Copy, ExternalLink, Globe, Lock } from "lucide-react";
 import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { errorMessage } from "../../errorMessage";
 import { openTab, type BrowserWindow, type Tab } from "../../api";
 import { Check } from "./Check";
 import { groupsOf, spaceName } from "./groups";
@@ -38,7 +39,7 @@ function TabRow({ browserId, tab, selection, icons, onError }: Omit<Props, "wind
       setCopied(true);
       setTimeout(() => setCopied(false), 1200);
     } catch (e) {
-      onError(String(e));
+      onError(errorMessage(e, t));
     }
   };
 
@@ -63,7 +64,7 @@ function TabRow({ browserId, tab, selection, icons, onError }: Omit<Props, "wind
         {web && (
           <button
             className="icon-button"
-            onClick={() => openTab(browserId, tab.url).catch((e) => onError(String(e)))}
+            onClick={() => openTab(browserId, tab.url).catch((e) => onError(errorMessage(e, t)))}
             aria-label={t("ferry.open")}
             title={t("ferry.open")}
           >

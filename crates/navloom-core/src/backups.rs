@@ -64,7 +64,7 @@ pub fn directory() -> Result<PathBuf, String> {
 }
 
 pub fn default_directory() -> Result<PathBuf, String> {
-    let home = std::env::var_os("HOME").ok_or("dossier personnel introuvable")?;
+    let home = std::env::var_os("HOME").ok_or("io: HOME")?;
     Ok(PathBuf::from(home).join("Library/Application Support/Navloom/Backups"))
 }
 
@@ -146,7 +146,7 @@ pub fn create(
     tool: Option<&str>,
     before_restore: bool,
 ) -> Result<PathBuf, String> {
-    let failed = |e: io::Error| format!("sauvegarde impossible : {e}");
+    let failed = |e: io::Error| format!("backup: {e}");
     fs::create_dir_all(directory).map_err(failed)?;
     let suffix = format!(
         "{}{}",
@@ -177,7 +177,7 @@ pub fn create(
             Err(e) => return Err(failed(e)),
         }
     }
-    Err("sauvegarde impossible : nom déjà pris".into())
+    Err("backup: file exists".into())
 }
 
 /// Toutes les sauvegardes d'un dossier, tous profils confondus, les plus récentes d'abord.

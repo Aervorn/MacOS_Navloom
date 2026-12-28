@@ -1,6 +1,7 @@
 import { Check, Copy, ExternalLink, Globe, Trash2, Undo2, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { errorMessage } from "../../errorMessage";
 import { openTab } from "../../api";
 import type { Row } from "./LibraryView";
 import { reasonText } from "./report";
@@ -28,7 +29,7 @@ export function Inspector({ row, copies, browserId, icon, inBasket, onBasket, on
       await navigator.clipboard.writeText(row.url);
       setCopied(row.url);
     } catch (e) {
-      onError(String(e));
+      onError(errorMessage(e, t));
     }
   };
 
@@ -50,7 +51,7 @@ export function Inspector({ row, copies, browserId, icon, inBasket, onBasket, on
 
       <div className="actions">
         {row.web && (
-          <button className="button with-icon" onClick={() => openTab(browserId, row.url).catch((e) => onError(String(e)))}>
+          <button className="button with-icon" onClick={() => openTab(browserId, row.url).catch((e) => onError(errorMessage(e, t)))}>
             <ExternalLink size={14} />
             {t("ferry.open")}
           </button>
@@ -74,7 +75,7 @@ export function Inspector({ row, copies, browserId, icon, inBasket, onBasket, on
       <ul>
         {row.finding && (
           <li className="warning">
-            {t(`links.chip_${row.finding.category}`)} : {reasonText(row.finding, t)}
+            {t("labelled", { label: t(`links.chip_${row.finding.category}`), value: reasonText(row.finding, t) })}
           </li>
         )}
         {row.hasIcon === false && <li className="warning">{t("library.missingIcon")}</li>}

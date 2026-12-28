@@ -1,6 +1,8 @@
 import { BrowserSelect } from "../../BrowserSelect";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { errorMessage } from "../../errorMessage";
+import { Modal } from "../../Modal";
 import {
   planTransfer,
   readTargets,
@@ -37,7 +39,7 @@ export function TransferBar({ sources, sourceNames, onDone }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    readTargets().then(setTargets, (e) => setError(String(e)));
+    readTargets().then(setTargets, (e) => setError(errorMessage(e, t)));
   }, []);
 
   const request: TransferRequest = { ...options, sources, targetId };
@@ -48,7 +50,7 @@ export function TransferBar({ sources, sourceNames, onDone }: Props) {
   useEffect(() => {
     if (!targetId || sources.length === 0) return setPlan(null);
     let stale = false;
-    planTransfer({ ...options, sources, targetId }).then((p) => !stale && setPlan(p), (e) => setError(String(e)));
+    planTransfer({ ...options, sources, targetId }).then((p) => !stale && setPlan(p), (e) => !stale && setError(errorMessage(e, t)));
     return () => {
       stale = true;
     };
@@ -68,7 +70,7 @@ export function TransferBar({ sources, sourceNames, onDone }: Props) {
       setSummary(result);
       if (result.openedTabs > 0) onDone();
     } catch (e) {
-      setError(String(e));
+      setError(errorMessage(e, t));
     } finally {
       setProgress(null);
     }
@@ -94,13 +96,15 @@ export function TransferBar({ sources, sourceNames, onDone }: Props) {
       {summary && (
         <div className="summary" role="status">
           <div>
-            <strong>
-              {t("transfer.opened", {
-                tabs: t("ferry.tabs", { count: summary.openedTabs }),
-                windows: t("ferry.windows", { count: summary.openedWindows }),
-                name: summary.browserName,
-              })}
-            </strong>
+            {summary.openedTabs > 0 && (
+              <strong>
+                {t("transfer.opened", {
+                  tabs: t("ferry.tabs", { count: summary.openedTabs }),
+                  windows: t("ferry.windows", { count: summary.openedWindows }),
+                  name: summary.browserName,
+                })}
+              </strong>
+            )}
             {summary.closing && (
               <div>
                 {t("transfer.closed", { count: summary.closing.closed })}
@@ -115,7 +119,7 @@ export function TransferBar({ sources, sourceNames, onDone }: Props) {
             {summary.skipped > 0 && <div className="muted">{t("transfer.skipped", { count: summary.skipped })}</div>}
             {summary.errors.map((e, i) => (
               <div className="error" key={i}>
-                {t(`ferry.${e.status}`)} {e.detail}
+                {t(e.status === "permissionDenied" ? "ferry.permissionDenied" : e.status === "notRunning" ? "transfer.openNotRunning" : "transfer.openFailed")} {e.detail}
               </div>
             ))}
           </div>
@@ -163,30 +167,28 @@ export function TransferBar({ sources, sourceNames, onDone }: Props) {
       )}
 
       {confirming && plan && (
-        <div className="backdrop" onKeyDown={(e) => e.key === "Escape" && setConfirming(false)}>
-          <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-            <h3 id="confirm-title">
-              {t("transfer.confirmTitle", { tabs: t("ferry.tabs", { count: planned.length }), name: targetName })}
-            </h3>
-            <p>{t("transfer.confirmBody", { sources: sourceNames.join(", "), count: plan.windows.length })}</p>
-            {options.closeOriginals ? (
-              <p className="notice">
-                {t("transfer.confirmClose", { count: closable })}
-                {planned.length > closable && ` ${t("transfer.confirmKept", { count: planned.length - closable })}`}
-              </p>
-            ) : (
-              <p className="muted">{t("transfer.confirmKeep")}</p>
-            )}
-            <div className="dialog-actions">
-              <button className="button" autoFocus onClick={() => setConfirming(false)}>
-                {t("transfer.cancel")}
-              </button>
-              <button className={options.closeOriginals ? "button danger" : "button primary"} onClick={transfer}>
-                {options.closeOriginals ? t("transfer.goClose") : t("transfer.go")}
-              </button>
-            </div>
+        <Modal label={t("transfer.confirmTitle", { tabs: t("ferry.tabs", { count: planned.length }), name: targetName })} onClose={() => setConfirming(false)}>
+          <h3>
+            {t("transfer.confirmTitle", { tabs: t("ferry.tabs", { count: planned.length }), name: targetName })}
+          </h3>
+          <p>{t("transfer.confirmBody", { sources: sourceNames.join(", "), count: plan.windows.length })}</p>
+          {options.closeOriginals ? (
+            <p className="notice">
+              {t("transfer.confirmClose", { count: closable })}
+              {planned.length > closable && ` ${t("transfer.confirmKept", { count: planned.length - closable })}`}
+            </p>
+          ) : (
+            <p className="muted">{t("transfer.confirmKeep")}</p>
+          )}
+          <div className="dialog-actions">
+            <button className="button" autoFocus onClick={() => setConfirming(false)}>
+              {t("transfer.cancel")}
+            </button>
+            <button className={options.closeOriginals ? "button danger" : "button primary"} onClick={transfer}>
+              {options.closeOriginals ? t("transfer.goClose") : t("transfer.go")}
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
     </footer>
   );

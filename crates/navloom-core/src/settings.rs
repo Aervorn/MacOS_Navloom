@@ -23,7 +23,7 @@ impl Default for Settings {
 }
 
 fn file() -> Result<PathBuf, String> {
-    let home = std::env::var_os("HOME").ok_or("dossier personnel introuvable")?;
+    let home = std::env::var_os("HOME").ok_or("io: HOME")?;
     Ok(PathBuf::from(home).join("Library/Application Support/Navloom/settings.json"))
 }
 

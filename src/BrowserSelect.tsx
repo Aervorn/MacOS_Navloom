@@ -1,5 +1,6 @@
 import { Check, ChevronsUpDown, Globe } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { readBrowserIcons } from "./api";
 
 export interface BrowserOption {
@@ -54,6 +55,7 @@ interface Props {
 
 /** Une liste déroulante avec l'icône de chaque navigateur (la liste native de macOS n'en affiche pas). */
 export function BrowserSelect({ value, options, onChange, label, placeholder, disabled }: Props) {
+  const { t } = useTranslation();
   const [images, setImages] = useState<Record<string, string>>({});
   /** Ligne surlignée ; `null` : liste fermée. */
   const [active, setActive] = useState<number | null>(null);
@@ -108,7 +110,7 @@ export function BrowserSelect({ value, options, onChange, label, placeholder, di
         disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={current ? `${label} : ${current.label}` : label}
+        aria-label={current ? t("labelled", { label, value: current.label }) : label}
         // WebKit ne donne pas le focus à un bouton cliqué : sans lui, pas de fermeture au clic ailleurs.
         onClick={(e) => (e.currentTarget.focus(), open ? setActive(null) : show())}
         onKeyDown={onKeyDown}

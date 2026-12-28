@@ -92,9 +92,9 @@ async fn page_icons(browser_id: String, urls: Vec<String>) -> Result<HashMap<Str
 #[tauri::command]
 async fn ferry_open(browser_id: String, url: String) -> Result<(), String> {
     background(move || {
-        let browser = KNOWN.iter().find(|b| b.id == browser_id).ok_or("navigateur inconnu")?;
+        let browser = KNOWN.iter().find(|b| b.id == browser_id).ok_or("unknownBrowser")?;
         if !transfer::is_transferable(&url) {
-            return Err("adresse non prise en charge".into());
+            return Err("badAddress".into());
         }
         open(&["-b", browser.bundle_id, &url])
     })
@@ -121,7 +121,7 @@ async fn open_automation_settings() -> Result<(), String> {
 
 fn open(args: &[&str]) -> Result<(), String> {
     let status = std::process::Command::new("/usr/bin/open").args(args).status().map_err(|e| e.to_string())?;
-    status.success().then_some(()).ok_or_else(|| "open".to_string())
+    status.success().then_some(()).ok_or_else(|| "openFailed".to_string())
 }
 
 #[tauri::command]

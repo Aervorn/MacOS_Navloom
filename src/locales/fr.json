@@ -10,7 +10,6 @@
     "dead": "Liens morts",
     "backups": "Sauvegardes",
     "settings": "Réglages",
-    "version": "Version",
     "reveal": "Afficher le dossier des sauvegardes",
     "guide": "Limites et aide",
     "summary_one": "{{count}} favori",
@@ -89,7 +88,9 @@
     "failed_one": "{{count}} impossible à fermer",
     "failed_other": "{{count}} impossibles à fermer",
     "skipped_one": "{{count}} onglet laissé de côté (page interne ou déjà dans la cible)",
-    "skipped_other": "{{count}} onglets laissés de côté (pages internes ou déjà dans la cible)"
+    "skipped_other": "{{count}} onglets laissés de côté (pages internes ou déjà dans la cible)",
+    "openFailed": "Une fenêtre n'a pas pu être ouverte.",
+    "openNotRunning": "Le navigateur cible n'a pas pu être lancé."
   },
   "report": {
     "title": "Navloom · Ferry — onglets ouverts",
@@ -176,7 +177,7 @@
   "basket": {
     "count_one": "{{count}} favori à supprimer",
     "count_other": "{{count}} favoris à supprimer",
-    "clear": "Vider",
+    "clear": "Tout démarquer",
     "review": "Supprimer…",
     "title_one": "Supprimer {{count}} favori ?",
     "title_other": "Supprimer {{count}} favoris ?",
@@ -188,12 +189,12 @@
     "done_one": "{{count}} favori supprimé. Une sauvegarde a été faite avant.",
     "done_other": "{{count}} favoris supprimés. Une sauvegarde a été faite avant.",
     "chip": "À supprimer",
-    "add": "Ajouter au panier",
-    "remove": "Retirer du panier",
-    "addDead_one": "Ajouter {{count}} lien mort",
-    "addDead_other": "Ajouter {{count}} liens morts",
+    "add": "Marquer à supprimer",
+    "remove": "Démarquer",
+    "addDead_one": "Marquer {{count}} lien mort",
+    "addDead_other": "Marquer {{count}} liens morts",
     "addExtra": "Garder 1 exemplaire de chaque",
-    "addExtraHint": "Met les autres copies dans le panier, sans rien supprimer"
+    "addExtraHint": "Marque les autres copies « à supprimer ». Rien n'est supprimé avant ta confirmation."
   },
   "backups": {
     "empty": "Aucune sauvegarde pour ce profil.",
@@ -358,26 +359,27 @@
     "autoUpdate": "Rechercher automatiquement, une fois par jour"
   },
   "update": {
+    "title": "Mise à jour disponible",
+    "message": "Navloom {{version}} est disponible — tu as la {{current}}.",
+    "notes": "Nouveautés",
+    "install": "Installer et relancer",
+    "later": "Plus tard",
     "check": "Rechercher les mises à jour",
     "rest": "Mises à jour",
     "checking": "Recherche…",
     "row": "Mise à jour {{version}}",
-    "available": "Navloom {{version}} est disponible",
-    "upToDate": "Navloom est à jour",
-    "error": "La mise à jour a échoué",
-    "restart": "L'app se relancera après l'installation.",
-    "install": "Installer",
-    "installing": "Installation…",
-    "notes": "Nouveautés",
-    "later": "Plus tard",
-    "ok": "OK",
-    "disabled": "Désactivées dans les versions de test."
+    "rowUpToDate": "Navloom est à jour",
+    "downloading": "Téléchargement de la mise à jour…",
+    "disabled": "Désactivées dans les versions de test.",
+    "upToDate": "Navloom {{version}} est à jour.",
+    "error": "Impossible de rechercher les mises à jour : {{message}}",
+    "installError": "La mise à jour n'a pas été installée : {{message}}"
   },
   "about": {
     "title": "À propos de Navloom",
     "pitch": "Des outils pour garder en forme les favoris et les onglets de tes navigateurs.",
     "localTitle": "Tes données restent sur ton Mac",
-    "localText": "Pas de compte, pas de télémétrie. Tout se passe sur ton Mac, avec une sauvegarde avant chaque écriture.",
+    "localText": "Pas de compte, pas de télémétrie. Navloom ne contacte que les sites de tes favoris (icônes, vérification des liens) et GitHub (mises à jour).",
     "credits": "Créé par Aervorn, avec l'aide de Claude.",
     "stack": "Fait avec Tauri, Rust et React · Mises à jour : plugin updater de Tauri",
     "source": "Code source sur GitHub"
@@ -387,7 +389,7 @@
     "browsersTitle": "Navigateurs pris en charge",
     "browsersText": "{{names}}. Arc n'est pas pris en charge, ni Safari ni Firefox, qui n'utilisent pas le même format de favoris.",
     "accountTitle": "Chrome et favoris du compte Google",
-    "accountText": "Quand Chrome enregistre les favoris dans ton compte Google, il les range dans un fichier séparé. Navloom les lit : ils comptent dans les vues et sont marqués « Compte ». Mais ils ne peuvent jamais être cochés, car Chrome les restaurerait depuis le serveur : supprime-les à la main dans Chrome. Seuls tes favoris locaux peuvent être supprimés depuis Navloom. Si tu désactives l'option Favoris dans Chrome, il masque les favoris du compte et Navloom les ignore aussi.",
+    "accountText": "Quand Chrome enregistre les favoris dans ton compte Google, il les range dans un fichier séparé. Navloom les lit : ils comptent dans les vues et sont marqués « Compte ». Mais Navloom ne peut pas les supprimer, car Chrome les restaurerait depuis le serveur : supprime-les à la main dans Chrome. Seuls tes favoris locaux peuvent être supprimés depuis Navloom. Si tu désactives l'option Favoris dans Chrome, il masque les favoris du compte et Navloom les ignore aussi.",
     "diskTitle": "Accès complet au disque",
     "diskText": "Sur les versions récentes de macOS, Chrome, Edge et Brave (versions stables) protègent leurs données : tant que Navloom n'a pas l'Accès complet au disque, ils n'apparaissent pas dans la liste des navigateurs. Ouvre Réglages Système › Confidentialité et sécurité › Accès complet au disque, ajoute Navloom avec le bouton « + », active-le, puis relance Navloom. Les autres navigateurs n'en ont pas besoin. Navloom ne lit que les favoris, les icônes et quelques réglages (noms de profils, état de la synchro).",
     "closedTitle": "Navigateur fermé",
@@ -403,5 +405,17 @@
     "step3": "Pour réactiver la synchro des favoris sans ramener ceux que tu as supprimés : retourne dans Réglages › Synchronisation et clique sur « Réinitialiser les données distantes ». Cela efface les données stockées par Vivaldi et ton mot de passe de chiffrement, et te déconnecte.",
     "step4": "Reconnecte-toi, redéfinis ton mot de passe de chiffrement (tu peux reprendre le même), puis coche à nouveau « Favoris ».",
     "syncNote": "Navloom lit l'état de la synchro dans chaque navigateur pris en charge. Pour Chrome, les favoris du compte Google sont dans un fichier séparé : seule la synchro complète bloque la suppression."
+  },
+  "labelled": "{{label}} : {{value}}",
+  "errors": {
+    "io": "Lecture ou écriture impossible : {{detail}}",
+    "backup": "La sauvegarde n'a pas pu être faite, donc rien n'a été modifié : {{detail}}",
+    "unknownProfile": "Ce profil n'existe plus. Actualise la liste.",
+    "unknownBrowser": "Ce navigateur n'est pas pris en charge.",
+    "badAddress": "Cette adresse ne peut pas être ouverte.",
+    "openFailed": "macOS n'a pas pu l'ouvrir.",
+    "updateNetwork": "GitHub ne répond pas. Vérifie ta connexion. ({{detail}})",
+    "updateSignature": "la signature du fichier est invalide. ({{detail}})",
+    "unknown": "Erreur inattendue : {{detail}}"
   }
 }

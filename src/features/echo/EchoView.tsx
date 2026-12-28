@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { compareProfiles, readSources, type Comparison, type EchoItem, type EchoSummary, type ProfileRef, type UrlOptions } from "../../api";
-import { writeError } from "../../writeError";
+import { errorMessage } from "../../errorMessage";
 import { showToast } from "aervorn-ui";
 import { VirtualList } from "../library/VirtualList";
 import { EchoApply } from "./EchoApply";
@@ -44,7 +44,7 @@ export function EchoView({ headerExtra, onWritten }: { headerExtra: ReactNode; o
         const other = list.find((p) => p.browserId !== browser) ?? list.find((p) => p.id !== source) ?? list[0];
         setTargetId(remembered("echoTarget", list, other));
       },
-      (e) => setError(String(e)),
+      (e) => setError(errorMessage(e, t)),
     );
   }, []);
 
@@ -57,7 +57,7 @@ export function EchoView({ headerExtra, onWritten }: { headerExtra: ReactNode; o
     let stale = false;
     compareProfiles(sourceId, targetId, match, options).then(
       (result) => !stale && setComparison(result),
-      (e) => !stale && setError(writeError(e, t)),
+      (e) => !stale && setError(errorMessage(e, t)),
     );
     return () => {
       stale = true;

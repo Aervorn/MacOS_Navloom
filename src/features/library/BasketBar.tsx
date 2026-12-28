@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { removeBookmarks } from "../../api";
 import { useWriteStatus } from "../../useWriteStatus";
-import { writeError } from "../../writeError";
+import { errorMessage } from "../../errorMessage";
+import { Modal } from "../../Modal";
 import { emptied, toRemoval } from "./basket";
 import type { Row } from "./LibraryView";
 
@@ -15,7 +16,7 @@ interface Props {
   onDone: (count: number) => void;
 }
 
-/** Le panier : rien n'est écrit avant la confirmation. */
+/** Les favoris marqués « à supprimer » : rien n'est écrit avant la confirmation. */
 export function BasketBar({ rows, basket, profileId, profileName, onClear, onDone }: Props) {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
@@ -36,7 +37,7 @@ export function BasketBar({ rows, basket, profileId, profileName, onClear, onDon
       setConfirming(false);
       onDone(chosen.length);
     } catch (e) {
-      setError(writeError(e, t));
+      setError(errorMessage(e, t));
     } finally {
       setWriting(false);
     }
@@ -56,33 +57,31 @@ export function BasketBar({ rows, basket, profileId, profileName, onClear, onDon
       </div>
 
       {confirming && (
-        <div className="backdrop" onKeyDown={(e) => e.key === "Escape" && !writing && setConfirming(false)}>
-          <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="basket-title">
-            <h3 id="basket-title">{t("basket.title", { count: chosen.length })}</h3>
-            <p className="muted">{profileName}</p>
-            <ul className="removals">
-              {chosen.map((r) => (
-                <li key={r.key}>
-                  <span>{r.name || r.url}</span>
-                  <span className="muted small">{r.folder || t("library.noFolder")}</span>
-                </li>
-              ))}
-            </ul>
-            <p>{t("basket.backup")}</p>
-            {lost.length > 0 && <p className="notice">{t("basket.lastCopy", { count: lost.length })}</p>}
-            {blocked && <p className="notice">{t(blocked)}</p>}
-            {status?.sync === "unknown" && <p className="notice">{t("basket.syncUnknown")}</p>}
-            {error && <p className="notice">{error}</p>}
-            <div className="dialog-actions">
-              <button className="button" autoFocus disabled={writing} onClick={() => setConfirming(false)}>
-                {t("transfer.cancel")}
-              </button>
-              <button className="button danger" disabled={!status || !!blocked || lost.length > 0 || writing} onClick={apply}>
-                {t("basket.apply")}
-              </button>
-            </div>
+        <Modal label={t("basket.title", { count: chosen.length })} locked={writing} onClose={() => setConfirming(false)}>
+          <h3>{t("basket.title", { count: chosen.length })}</h3>
+          <p className="muted">{profileName}</p>
+          <ul className="removals">
+            {chosen.map((r) => (
+              <li key={r.key}>
+                <span>{r.name || r.url}</span>
+                <span className="muted small">{r.folder || t("library.noFolder")}</span>
+              </li>
+            ))}
+          </ul>
+          <p>{t("basket.backup")}</p>
+          {lost.length > 0 && <p className="notice">{t("basket.lastCopy", { count: lost.length })}</p>}
+          {blocked && <p className="notice">{t(blocked)}</p>}
+          {status?.sync === "unknown" && <p className="notice">{t("basket.syncUnknown")}</p>}
+          {error && <p className="notice">{error}</p>}
+          <div className="dialog-actions">
+            <button className="button" autoFocus disabled={writing} onClick={() => setConfirming(false)}>
+              {t("transfer.cancel")}
+            </button>
+            <button className="button danger" disabled={!status || !!blocked || lost.length > 0 || writing} onClick={apply}>
+              {t("basket.apply")}
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
     </footer>
   );

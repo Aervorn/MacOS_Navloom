@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { errorMessage } from "../../errorMessage";
 import { ChevronDown, ChevronRight, FileDown } from "lucide-react";
 import { openAutomationSettings, readFavicons, readTabs, saveReport, type BrowserTabs } from "../../api";
 import { Check } from "./Check";
@@ -35,7 +36,7 @@ export function FerryView({ headerExtra, onCount }: Props) {
       // Les onglets ont pu changer : on ne garde pas des cases qui désigneraient autre chose.
       setKeys(new Set());
     } catch (e) {
-      setError(String(e));
+      setError(errorMessage(e, t));
     } finally {
       setReading(false);
     }
@@ -125,10 +126,12 @@ export function FerryView({ headerExtra, onCount }: Props) {
 
   const exportReport = () => {
     const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "long", timeStyle: "short" }).format(new Date());
-    saveReport(t("report.file"), report(browsers ?? [], showPrivate, t, date)).catch((e) => setError(String(e)));
+    saveReport(t("report.file"), report(browsers ?? [], showPrivate, t, date)).catch((e) => setError(errorMessage(e, t)));
   };
 
-  useEffect(() => onCount(visible.length), [visible.length, onCount]);
+  // La barre latérale compte tous les onglets : une recherche ne change pas ce nombre.
+  const total = all.reduce((n, b) => n + b.windows.reduce((m, w) => m + w.tabs.length, 0), 0);
+  useEffect(() => onCount(total), [total, onCount]);
   const failures = shown.filter((b) => b.status !== "ok");
 
   return (
@@ -206,7 +209,7 @@ export function FerryView({ headerExtra, onCount }: Props) {
                   {browser.status === "permissionDenied" && (
                     <button
                       className="button"
-                      onClick={() => openAutomationSettings().catch((e) => setError(String(e)))}
+                      onClick={() => openAutomationSettings().catch((e) => setError(errorMessage(e, t)))}
                     >
                       {t("ferry.openSettings")}
                     </button>

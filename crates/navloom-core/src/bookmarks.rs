@@ -49,10 +49,10 @@ fn flatten(node: &Value, parents: &mut Vec<String>, source: Source, out: &mut Ve
 }
 
 pub fn parse(data: &[u8], source: Source) -> Result<Vec<Bookmark>, String> {
-    let file: Value = serde_json::from_slice(data).map_err(|e| e.to_string())?;
+    let file: Value = serde_json::from_slice(data).map_err(|_| "format")?;
     let roots = &file["roots"];
     if !roots["bookmark_bar"].is_object() || !roots["other"].is_object() {
-        return Err("roots".into());
+        return Err("format".into());
     }
     let mut out = Vec::new();
     for root in ["bookmark_bar", "other", "synced"] {
@@ -62,7 +62,7 @@ pub fn parse(data: &[u8], source: Source) -> Result<Vec<Bookmark>, String> {
 }
 
 fn read(path: &Path, source: Source) -> Result<Vec<Bookmark>, String> {
-    parse(&fs::read(path).map_err(|e| e.to_string())?, source)
+    parse(&fs::read(path).map_err(|e| format!("io: {e}"))?, source)
 }
 
 /// Chrome affiche-t-il les favoris du compte ? Seul un `sync.bookmarks: false` explicite compte

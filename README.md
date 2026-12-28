@@ -46,9 +46,9 @@ Choose a browser profile in the sidebar: the first five views all work on its bo
 
 Browse and search the bookmarks of the profile, with their folders and icons. Selecting one shows its location and what's wrong with it. **To fix** gathers the bookmarks without an icon, the duplicates and the dead links.
 
-Deletions go through a **basket**: you add bookmarks from any view, review them, then delete them in one go. Navloom always keeps at least one copy of each address.
+To delete, you **mark** bookmarks from any view (**Mark for deletion**), review the list, then delete them all in one go. Navloom always keeps at least one copy of each address.
 
-### ⭐ No icon — missing favicons
+### ⭐ Missing icons
 
 After switching browsers, importing bookmarks or a browser glitch, many bookmarks end up without an icon. Navloom fetches them from the websites (`favicon.ico`, then the icons declared in the page) and writes them into the browser's icon database.
 
@@ -58,13 +58,13 @@ After switching browsers, importing bookmarks or a browser glitch, many bookmark
 
 ### 🟦 Duplicates
 
-Bookmarks that point to **exactly** the same URL are grouped together. **Keep 1 of each** puts all the other copies in the basket.
+Bookmarks that point to **exactly** the same URL are grouped together. **Keep one of each** marks all the other copies for deletion.
 
 - **Limitations:** URLs that differ only slightly (`http`/`https`, `www`, trailing `/`) are *not* considered duplicates.
 
 ### 👻 Dead links
 
-Navloom asks each page whether it still responds and sorts the problems into **Dead** (404/410, domain that no longer exists), **To check** (timeout, server error, invalid certificate…) and **Redirected** (to another site or to the home page). Open a page from its details to check it, then add it to the basket. A text report can be exported.
+Navloom asks each page whether it still responds and sorts the problems into **Dead** (404/410, domain that no longer exists), **To check** (timeout, server error, invalid certificate…) and **Redirected** (to another site or to the home page). Open a page from its details to check it, then mark it for deletion. A text report can be exported.
 
 - **Limitations:** some sites answer “not found” to visitors who aren't signed in even though the page exists for you: always check before deleting.
 
@@ -160,6 +160,15 @@ Coming from 0.2.0? Accept the update offered by the app. Coming from 0.1.x? Down
 Your permissions and backups are kept from one version to the next.
 
 ## 📝 Changelog
+
+### 0.3.1
+- The “basket” is gone: you now **mark** bookmarks for deletion, then delete them in one go.
+- New update window, the same as in my other apps: offered version, installed version and what's new. The result of a check appears as a brief message.
+- Error messages are translated and clearer. In Ferry, a window that doesn't open is no longer reported as a reading problem.
+- **Keep one of each** takes into account the copies you already marked, and a link that responds again is no longer marked for deletion.
+- Local network: devices with a short name (`http://nas:5000`) or an IPv6 address are recognized, for icons and for links.
+- **Stop** interrupts a check right away, even between the two passes.
+- “Bookmark sync is on” opens the explanation directly, Esc always closes windows, and several small display glitches are fixed.
 
 ### 0.3.0
 - Navloom has been rebuilt with Tauri, Rust and React, with a new interface, light or dark.

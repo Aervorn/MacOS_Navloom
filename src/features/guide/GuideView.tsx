@@ -1,5 +1,5 @@
 import { Globe, LockKeyhole, Network, Power, RefreshCw, UserRoundX, type LucideIcon } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { supportedBrowsers } from "../../api";
 
@@ -18,12 +18,17 @@ function InfoCard({ icon: Icon, color, title, children }: { icon: LucideIcon; co
 }
 
 /** Ce que Navloom ne fait pas, ce qu'il demande, et pourquoi la synchro des favoris gêne. */
-export function GuideView({ headerExtra }: { headerExtra: ReactNode }) {
+export function GuideView({ headerExtra, showSync }: { headerExtra: ReactNode; showSync: boolean }) {
   const { t, i18n } = useTranslation();
   const [names, setNames] = useState<string[]>([]);
   useEffect(() => {
     supportedBrowsers().then(setNames, () => {});
   }, []);
+  // Ouvert depuis « Synchro des favoris active » : on arrive sur l'explication, pas en haut de la page.
+  const sync = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (showSync) sync.current?.scrollIntoView();
+  }, [showSync, names]);
   const list = new Intl.ListFormat(i18n.language, { style: "long", type: "conjunction" }).format(names);
 
   return (
@@ -53,7 +58,7 @@ export function GuideView({ headerExtra }: { headerExtra: ReactNode }) {
           </InfoCard>
         </div>
 
-        <h2 className="label" id="sync">
+        <h2 className="label" ref={sync}>
           {t("guide.syncSection")}
         </h2>
         <section className="sync-guide">

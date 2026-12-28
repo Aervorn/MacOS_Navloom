@@ -1,9 +1,10 @@
 import { showToast } from "aervorn-ui";
 import { BrowserSelect } from "../../BrowserSelect";
 import { FileDown, Globe, TriangleAlert } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { errorMessage } from "../../errorMessage";
 import {
   openDiskAccessSettings,
   readFavicons,
@@ -74,16 +75,8 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
   const links = useLinkCheck(profileId, clearError);
   const search = useIconSearch(profileId, clearError);
   const checking = links.progress !== null || search.progress !== null;
-  const [written, setWritten] = useState<number | null>(null);
   const findings = links.result?.findings;
-  const [basket, setBasket] = useState<Set<string>>(new Set());
-  const [removed, setRemoved] = useState<number | null>(null);
-  useEffect(() => {
-    if (written !== null) showToast(t("icons.done", { count: written }));
-  }, [written, t]);
-  useEffect(() => {
-    if (removed !== null) showToast(t("basket.done", { count: removed }));
-  }, [removed, t]);
+  const [marked, setMarked] = useState<Set<string>>(new Set());
 
   const profile = profiles?.find((p) => p.id === profileId);
 
@@ -98,7 +91,7 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
           sources.profiles.some((p) => p.id === current) ? current : (sources.profiles[0]?.id ?? ""),
         );
       },
-      (e) => !stale && setError(String(e)),
+      (e) => !stale && setError(errorMessage(e, t)),
     );
     return () => {
       stale = true;
@@ -111,8 +104,8 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
     setError(null);
     setLibrary(null);
     setSelected(null);
-    // Les favoris sont relus : ce qui était au panier n'est peut-être plus vrai.
-    setBasket(new Set());
+    // Les favoris sont relus : ce qui était marqué n'est peut-être plus vrai.
+    setMarked(new Set());
     localStorage.setItem("profile", profile.id);
     readLibrary(profile.id).then(
       (result) => {
@@ -125,7 +118,7 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
           () => {},
         );
       },
-      (e) => !stale && setError(String(e)),
+      (e) => !stale && setError(errorMessage(e, t)),
     );
     return () => {
       stale = true;
@@ -142,6 +135,11 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
         search: e.hasIcon === false ? search.icons?.get(e.url) : undefined,
       })),
     [library, findings, search.icons],
+  );
+  // Un lien revérifié peut répondre à nouveau : il n'y a plus de raison de le supprimer.
+  const basket = useMemo(
+    () => new Set(rows.filter((r) => marked.has(r.key) && reasonFor(r)).map((r) => r.key)),
+    [rows, marked],
   );
   const counts = useMemo<Counts | null>(
     () =>
@@ -172,29 +170,25 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
   // Largeur de la colonne des dossiers : celle du plus long, sans dépasser la moitié de la ligne.
   const folderWidth = useMemo(() => `${Math.min(56, Math.max(12, ...visible.map((r) => r.folder.length))) + 1}ch`, [visible]);
 
-  const current = rows.find((r) => r.key === selected);
+  // Changer de vue ferme le détail : il parlait d'un favori choisi dans la vue précédente.
+  useLayoutEffect(() => setSelected(null), [filter, category]);
+  const current = visible.find((r) => r.key === selected);
   const toggle = (key: string) => {
-    setRemoved(null);
-    setBasket((old) => {
-      const next = new Set(old);
-      if (!next.delete(key)) next.add(key);
-      return next;
-    });
+    const next = new Set(basket);
+    if (!next.delete(key)) next.add(key);
+    setMarked(next);
   };
   const bulk =
     filter === "duplicates"
-      ? extraCopies(rows)
+      ? extraCopies(rows, basket)
       : filter === "dead" && category === "dead"
         ? rows.filter((r) => reasonFor(r) === "dead")
         : [];
-  const addBulk = () => {
-    setRemoved(null);
-    setBasket((old) => new Set([...old, ...bulk.map((r) => r.key)]));
-  };
+  const addBulk = () => setMarked(new Set([...basket, ...bulk.map((r) => r.key)]));
   const exportReport = () => {
     const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "long", timeStyle: "short" }).format(new Date());
     const name = `${profile?.browserName} — ${profile?.profileName}`;
-    saveReport(t("links.file"), linkReport(rows, findings!, name, t, date)).catch((e) => setError(String(e)));
+    saveReport(t("links.file"), linkReport(rows, findings!, name, t, date)).catch((e) => setError(errorMessage(e, t)));
   };
 
   return (
@@ -207,7 +201,7 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
             value={profileId}
             label={t("library.profile")}
             options={profiles.map((p) => ({ id: p.id, browserId: p.browserId, label: `${p.browserName} — ${p.profileName}` }))}
-            onChange={(id) => (setRemoved(null), setWritten(null), setProfileId(id))}
+            onChange={setProfileId}
           />,
           profileSlot,
         )}
@@ -231,7 +225,7 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
       {blocked.length > 0 && (
         <div className="banner notice">
           <span>{t("library.blocked", { names: blocked.join(", ") })}</span>
-          <button className="button" onClick={() => openDiskAccessSettings().catch((e) => setError(String(e)))}>
+          <button className="button" onClick={() => openDiskAccessSettings().catch((e) => setError(errorMessage(e, t)))}>
             {t("ferry.openSettings")}
           </button>
           <button className="button" onClick={() => relaunch()}>
@@ -242,7 +236,7 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
       {error && <p className="banner notice">{error}</p>}
 
       {counts && library && (
-        <div className="health">
+        <div className="health tools">
           {(["all", "fix", "noIcon", "duplicates", "dead"] as const).map((key) => (
             <button
               key={key}
@@ -255,6 +249,12 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
             </button>
           ))}
           <div className="health-notes muted small">
+            {library.sync === "enabled" && (
+              <button className="sync-note" title={t("library.syncHelp")} onClick={onSyncHelp}>
+                <TriangleAlert size={13} />
+                {t("library.syncOn")}
+              </button>
+            )}
             {bulk.some((r) => !basket.has(r.key)) && (
               <button
                 className="button"
@@ -262,12 +262,6 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
                 onClick={addBulk}
               >
                 {t(filter === "duplicates" ? "basket.addExtra" : "basket.addDead", { count: bulk.length })}
-              </button>
-            )}
-            {library.sync === "enabled" && (
-              <button className="sync-note" title={t("library.syncHelp")} onClick={onSyncHelp}>
-                <TriangleAlert size={13} />
-                {t("library.syncOn")}
               </button>
             )}
             {library.accountHidden && <span>{t("library.accountHidden")}</span>}
@@ -326,7 +320,7 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
           profileId={profile.id}
           profileName={`${profile.browserName} — ${profile.profileName}`}
           onWritten={(count) => {
-            setWritten(count);
+            showToast(t("icons.done", { count }));
             setRound((n) => n + 1);
           }}
           onError={clearError}
@@ -403,10 +397,10 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
           basket={basket}
           profileId={profile.id}
           profileName={`${profile.browserName} — ${profile.profileName}`}
-          onClear={() => setBasket(new Set())}
+          onClear={() => setMarked(new Set())}
           onDone={(count) => {
-            setRemoved(count);
-            setBasket(new Set());
+            showToast(t("basket.done", { count }));
+            setMarked(new Set());
             setRound((n) => n + 1);
           }}
         />

@@ -10,7 +10,7 @@ export function linkReport(rows: Row[], findings: Map<string, Finding>, profile:
   const lines = [t("links.reportTitle"), date, profile];
   for (const category of ["dead", "uncertain", "moved"] as const) {
     const found = rows.filter((r) => findings.get(r.url)?.category === category);
-    lines.push("", `${t(`links.${category}`)} : ${found.length}`);
+    lines.push("", t("labelled", { label: t(`links.${category}`), value: found.length }));
     const groups = new Map<string, Row[]>();
     for (const row of found) {
       const reason = reasonText(findings.get(row.url)!, t);
@@ -30,10 +30,10 @@ export function linkReport(rows: Row[], findings: Map<string, Finding>, profile:
 /** Rapport texte de la recherche d'icônes : les sites sans icône et les échecs. */
 export function iconReport(rows: Row[], results: Map<string, IconResult>, profile: string, t: TFunction, date: string) {
   const lines = [t("icons.reportTitle"), date, profile];
-  lines.push("", `${t("icons.found")} : ${rows.filter((r) => results.get(r.url)?.status === "found").length}`);
+  lines.push("", t("labelled", { label: t("icons.found"), value: rows.filter((r) => results.get(r.url)?.status === "found").length }));
   for (const status of ["none", "failed"] as const) {
     const found = rows.filter((r) => results.get(r.url)?.status === status);
-    lines.push("", `${t(`icons.${status}`)} : ${found.length}`);
+    lines.push("", t("labelled", { label: t(`icons.${status}`), value: found.length }));
     for (const row of found) {
       lines.push(`  - ${row.name || row.url} (${row.url})`, `    ${reasonText(results.get(row.url)!, t)}`);
     }

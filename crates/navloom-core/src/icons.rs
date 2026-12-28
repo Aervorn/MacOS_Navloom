@@ -19,7 +19,7 @@ use resvg::{tiny_skia, usvg};
 use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 
-use crate::links::{classify, is_private_host, Progress, Reason, Verdict};
+use crate::links::{classify, is_private_host, pause, Progress, Reason, Verdict};
 
 const USER_AGENT: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 \
     (KHTML, like Gecko) Version/17.0 Safari/605.1.15";
@@ -432,7 +432,7 @@ where
         .collect();
     if !again.is_empty() && !cancel.load(Ordering::Relaxed) {
         progress(Progress { pass: 2, done: 0, total: again.len(), url: String::new() });
-        tokio::time::sleep(retry_delay).await;
+        pause(retry_delay, cancel).await;
         results.extend(pass(&again, &resolve, RETRY_CONCURRENCY, 2, cancel, &progress).await);
     }
     pages

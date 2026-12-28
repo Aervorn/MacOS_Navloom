@@ -10,7 +10,6 @@
     "dead": "Dead links",
     "backups": "Backups",
     "settings": "Settings",
-    "version": "Version",
     "reveal": "Show the backups folder",
     "guide": "Limits & help",
     "summary_one": "{{count}} bookmark",
@@ -89,7 +88,9 @@
     "failed_one": "{{count}} couldn't be closed",
     "failed_other": "{{count}} couldn't be closed",
     "skipped_one": "{{count}} tab left aside (internal page or already in the target)",
-    "skipped_other": "{{count}} tabs left aside (internal pages or already in the target)"
+    "skipped_other": "{{count}} tabs left aside (internal pages or already in the target)",
+    "openFailed": "A window couldn't be opened.",
+    "openNotRunning": "The target browser couldn't be launched."
   },
   "report": {
     "title": "Navloom · Ferry — open tabs",
@@ -176,7 +177,7 @@
   "basket": {
     "count_one": "{{count}} bookmark to delete",
     "count_other": "{{count}} bookmarks to delete",
-    "clear": "Empty",
+    "clear": "Unmark all",
     "review": "Delete…",
     "title_one": "Delete {{count}} bookmark?",
     "title_other": "Delete {{count}} bookmarks?",
@@ -188,12 +189,12 @@
     "done_one": "{{count}} bookmark deleted. A backup was made first.",
     "done_other": "{{count}} bookmarks deleted. A backup was made first.",
     "chip": "To delete",
-    "add": "Add to basket",
-    "remove": "Remove from basket",
-    "addDead_one": "Add {{count}} dead link",
-    "addDead_other": "Add {{count}} dead links",
+    "add": "Mark for deletion",
+    "remove": "Unmark",
+    "addDead_one": "Mark {{count}} dead link",
+    "addDead_other": "Mark {{count}} dead links",
     "addExtra": "Keep one of each",
-    "addExtraHint": "Puts the other copies in the basket, without deleting anything"
+    "addExtraHint": "Marks the other copies for deletion. Nothing is deleted until you confirm."
   },
   "backups": {
     "empty": "No backup for this profile yet.",
@@ -358,26 +359,27 @@
     "autoUpdate": "Check automatically, once a day"
   },
   "update": {
+    "title": "Update available",
+    "message": "Navloom {{version}} is available — you have {{current}}.",
+    "notes": "What's new",
+    "install": "Install and restart",
+    "later": "Later",
     "check": "Check for updates",
     "rest": "Updates",
     "checking": "Checking…",
     "row": "Update {{version}}",
-    "available": "Navloom {{version}} is available",
-    "upToDate": "Navloom is up to date",
-    "error": "The update failed",
-    "restart": "The app will restart after installing.",
-    "install": "Install",
-    "installing": "Installing…",
-    "notes": "What's new",
-    "later": "Later",
-    "ok": "OK",
-    "disabled": "Turned off in test builds."
+    "rowUpToDate": "Navloom is up to date",
+    "downloading": "Downloading the update…",
+    "disabled": "Turned off in test builds.",
+    "upToDate": "Navloom {{version}} is up to date.",
+    "error": "Couldn't check for updates: {{message}}",
+    "installError": "The update wasn't installed: {{message}}"
   },
   "about": {
     "title": "About Navloom",
     "pitch": "Tools to keep the bookmarks and tabs of your browsers in shape.",
     "localTitle": "Your data stays on your Mac",
-    "localText": "No account, no telemetry. Everything happens on your Mac, with a backup before every write.",
+    "localText": "No account, no telemetry. Navloom only contacts the websites of your bookmarks (icons, link check) and GitHub (updates).",
     "credits": "Created by Aervorn, with Claude’s help.",
     "stack": "Made with Tauri, Rust and React · Updates: Tauri’s updater plugin",
     "source": "Source code on GitHub"
@@ -387,7 +389,7 @@
     "browsersTitle": "Supported browsers",
     "browsersText": "{{names}}. Arc isn't supported, nor are Safari or Firefox, which don't use the same bookmark format.",
     "accountTitle": "Chrome and Google Account bookmarks",
-    "accountText": "When Chrome saves bookmarks in your Google Account, it stores them in a separate file. Navloom reads them: they count in the views and are marked “Account”. But they can never be checked, because Chrome would restore them from the server: delete them by hand in Chrome. Only your local bookmarks can be deleted from Navloom. If you turn off the Bookmarks option in Chrome, it hides the account bookmarks and Navloom ignores them too.",
+    "accountText": "When Chrome saves bookmarks in your Google Account, it stores them in a separate file. Navloom reads them: they count in the views and are marked “Account”. But Navloom can't delete them, because Chrome would restore them from the server: delete them by hand in Chrome. Only your local bookmarks can be deleted from Navloom. If you turn off the Bookmarks option in Chrome, it hides the account bookmarks and Navloom ignores them too.",
     "diskTitle": "Full Disk Access",
     "diskText": "On recent versions of macOS, Chrome, Edge and Brave (stable versions) protect their data: until Navloom has Full Disk Access, they don't appear in the list of browsers. Open System Settings › Privacy & Security › Full Disk Access, add Navloom with the “+” button, turn it on, then relaunch Navloom. The other browsers don't need it. Navloom only reads bookmarks, icons and a few settings (profile names, sync status).",
     "closedTitle": "Browser closed",
@@ -403,5 +405,17 @@
     "step3": "To turn bookmark sync back on without bringing back the deleted bookmarks: go back to Settings › Sync and click “Reset Remote Data”. This erases the data stored by Vivaldi and your encryption password, and signs you out.",
     "step4": "Sign back in, set your encryption password again (you can reuse the same one), then check “Bookmarks” again.",
     "syncNote": "Navloom reads the sync status in every supported browser. For Chrome, Google Account bookmarks are in a separate file: only full sync blocks deletion."
+  },
+  "labelled": "{{label}}: {{value}}",
+  "errors": {
+    "io": "Couldn't read or write: {{detail}}",
+    "backup": "The backup couldn't be made, so nothing was changed: {{detail}}",
+    "unknownProfile": "This profile no longer exists. Refresh the list.",
+    "unknownBrowser": "This browser isn't supported.",
+    "badAddress": "This address can't be opened.",
+    "openFailed": "macOS couldn't open it.",
+    "updateNetwork": "GitHub isn't responding. Check your connection. ({{detail}})",
+    "updateSignature": "the file's signature is invalid. ({{detail}})",
+    "unknown": "Unexpected error: {{detail}}"
   }
 }

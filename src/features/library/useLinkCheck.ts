@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { cancelLinks, checkLinks, type Finding, type LinkProgress } from "../../api";
+import { errorMessage } from "../../errorMessage";
 
 interface Result {
   profileId: string;
@@ -9,6 +11,7 @@ interface Result {
 
 /** La vérification des liens : à la demande seulement, et ses résultats pour un profil. */
 export function useLinkCheck(profileId: string, onError: (message: string) => void) {
+  const { t } = useTranslation();
   const [result, setResult] = useState<Result | null>(null);
   const [progress, setProgress] = useState<LinkProgress | null>(null);
 
@@ -22,7 +25,7 @@ export function useLinkCheck(profileId: string, onError: (message: string) => vo
         setResult({ profileId, checked: report.checked, findings });
       }
     } catch (e) {
-      onError(String(e));
+      onError(errorMessage(e, t));
     } finally {
       setProgress(null);
     }

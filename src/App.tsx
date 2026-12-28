@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getVersion } from "@tauri-apps/api/app";
 import { useTranslation } from "react-i18next";
@@ -11,12 +11,17 @@ import { BackupsView } from "./features/backups/BackupsView";
 import { FerryView } from "./features/ferry/FerryView";
 import { SettingsView } from "./features/settings/SettingsView";
 import { filterColors, navColors } from "./filterColors";
-import { Keys } from "aervorn-ui";
+import { Keys, Toaster } from "aervorn-ui";
 import { UpdateDialog } from "./UpdateDialog";
-import { Toaster } from "aervorn-ui";
 import { useUpdater } from "./useUpdater";
 import { applyAppearance, applyFont, applyTheme, savedAppearance, savedFont, savedTheme, type AppearanceChoice } from "./preferences";
 import { LibraryView, type Counts, type Filter } from "./features/library/LibraryView";
+
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+const onSystemDark = (changed: () => void) => {
+  systemDark.addEventListener("change", changed);
+  return () => systemDark.removeEventListener("change", changed);
+};
 
 /** Une entrée de la barre latérale. */
 function Nav(props: {
@@ -49,8 +54,15 @@ export default function App() {
   const [view, setView] = useState<Filter | "echo" | "ferry" | "backups" | "guide" | "settings">("all");
   const [revision, setRevision] = useState(0);
   const [version, setVersion] = useState("");
-  const updater = useUpdater();
+  const updater = useUpdater(version);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const closeAbout = useCallback(() => setAboutOpen(false), []);
+  /** Le guide s'ouvre directement sur la partie « synchro ». */
+  const [syncHelp, setSyncHelp] = useState(false);
+  const showSyncHelp = () => {
+    setSyncHelp(true);
+    setView("guide");
+  };
   // Le menu de macOS (À propos, Réglages ⌘,, Rechercher les mises à jour).
   const checkNow = updater.check;
   useEffect(() => {
@@ -82,7 +94,9 @@ export default function App() {
     applyTheme(savedTheme());
     applyFont(savedFont());
   }, []);
-  const dark = appearance === "system" ? window.matchMedia("(prefers-color-scheme: dark)").matches : appearance === "dark";
+  // macOS peut changer d'apparence pendant que l'app est ouverte : le bouton soleil / lune suit.
+  const macOSDark = useSyncExternalStore(onSystemDark, () => systemDark.matches);
+  const dark = appearance === "system" ? macOSDark : appearance === "dark";
 
   const showFilter = (next: Filter) => {
     setFilter(next);
@@ -117,26 +131,25 @@ export default function App() {
           <Nav icon={Ship} color={navColors.ferry} label="Ferry" count={tabCount} selected={view === "ferry"} onClick={() => setView("ferry")} />
         </div>
         <div className="sidebar-footer">
-          <Nav footer icon={CircleHelp} label={t("nav.guide")} selected={view === "guide"} onClick={() => setView("guide")} />
+          <Nav footer icon={CircleHelp} label={t("nav.guide")} selected={view === "guide"} onClick={() => (setSyncHelp(false), setView("guide"))} />
           <Nav footer icon={Archive} label={t("nav.backups")} selected={view === "backups"} onClick={() => setView("backups")} />
           <Nav footer icon={Settings} label={t("nav.settings")} shortcut="⌘," selected={view === "settings"} onClick={() => setView("settings")} />
           <button
             className={updater.version ? "nav footer update" : "nav footer"}
-            disabled={!updater.enabled || updater.checking}
+            disabled={!updater.enabled || updater.checking || updater.installing}
             title={updater.enabled ? t("settings.version", { version }) : t("update.disabled")}
             onClick={updater.version ? updater.open : () => updater.check()}
           >
             {updater.version ? <span className="update-dot" /> : <RefreshCw size={15} strokeWidth={1.75} />}
             <span className="nav-label">
+              {/* Mêmes textes que Glypho ; « Version » seulement en développement, où les mises à jour sont coupées */}
               {updater.version
                 ? t("update.row", { version: updater.version })
                 : !updater.enabled
                   ? t("nav.version")
-                  : updater.checking
-                    ? t("update.checking")
-                    : updater.upToDate
-                      ? t("update.upToDate")
-                      : t("update.rest")}
+                  : updater.upToDate
+                    ? t("update.rowUpToDate")
+                    : t("update.rest")}
             </span>
             {!updater.version && <span className="count">{version}</span>}
           </button>
@@ -152,18 +165,18 @@ export default function App() {
 
       {/* Les deux écrans restent montés : on retrouve ses cases cochées en revenant. */}
       <div className="view" hidden={view !== filter}>
-        <LibraryView filter={filter} onFilter={showFilter} onCounts={setCounts} headerExtra={themeButton} revision={revision} profileSlot={profileSlot} active={view === filter} onSyncHelp={() => setView("guide")} />
+        <LibraryView filter={filter} onFilter={showFilter} onCounts={setCounts} headerExtra={themeButton} revision={revision} profileSlot={profileSlot} active={view === filter} onSyncHelp={showSyncHelp} />
       </div>
       <div className="view" hidden={view !== "ferry"}>
         <FerryView onCount={setTabCount} headerExtra={themeButton} />
       </div>
       {view === "echo" && <EchoView headerExtra={themeButton} onWritten={() => setRevision((n) => n + 1)} />}
       {view === "settings" && <SettingsView updater={updater} version={version} appearance={appearance} onAppearance={chooseAppearance} headerExtra={themeButton} />}
-      {view === "guide" && <GuideView headerExtra={themeButton} />}
+      {view === "guide" && <GuideView showSync={syncHelp} headerExtra={themeButton} />}
       {view === "backups" && <BackupsView headerExtra={themeButton} onRestored={() => setRevision((n) => n + 1)} />}
-      <UpdateDialog updater={updater} />
+      <UpdateDialog updater={updater} current={version} />
       <Toaster />
-      {aboutOpen && <AboutDialog version={version} onClose={() => setAboutOpen(false)} />}
+      {aboutOpen && <AboutDialog version={version} onClose={closeAbout} />}
     </div>
   );
 }

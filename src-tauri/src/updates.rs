@@ -4,14 +4,24 @@
 
 use serde::Serialize;
 use tauri::AppHandle;
-use tauri_plugin_updater::{Update, UpdaterExt};
+use tauri_plugin_updater::{Error, Update, UpdaterExt};
 
 fn enabled(app: &AppHandle) -> bool {
     !cfg!(debug_assertions) && !app.config().identifier.ends_with(".test")
 }
 
+/// Erreur codée (réseau, signature), que l'interface traduit ; les autres gardent leur message.
+fn code(e: Error) -> String {
+    match e {
+        Error::Reqwest(_) | Error::Network(_) | Error::ReleaseNotFound => format!("updateNetwork: {e}"),
+        Error::Minisign(_) | Error::Base64(_) | Error::SignatureUtf8(_) => format!("updateSignature: {e}"),
+        Error::Io(e) => format!("io: {e}"),
+        e => e.to_string(),
+    }
+}
+
 async fn available(app: &AppHandle) -> Result<Option<Update>, String> {
-    app.updater().map_err(|e| e.to_string())?.check().await.map_err(|e| e.to_string())
+    app.updater().map_err(code)?.check().await.map_err(code)
 }
 
 #[tauri::command]
@@ -44,6 +54,6 @@ pub async fn update_install(app: AppHandle) -> Result<(), String> {
         return Err("disabled".into());
     }
     let update = available(&app).await?.ok_or("no-update")?;
-    update.download_and_install(|_, _| {}, || {}).await.map_err(|e| e.to_string())?;
+    update.download_and_install(|_, _| {}, || {}).await.map_err(code)?;
     app.restart()
 }

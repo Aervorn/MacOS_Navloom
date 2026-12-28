@@ -13,7 +13,7 @@ import {
 import { readFontFamilies } from "../../api";
 import { applyFont, applyLanguage, applyTheme, savedFont, savedLanguage, savedTheme, THEMES, type AppearanceChoice, type LanguageChoice, type ThemeChoice } from "../../preferences";
 import type { Updater } from "../../useUpdater";
-import { writeError } from "../../writeError";
+import { errorMessage } from "../../errorMessage";
 import { showToast } from "aervorn-ui";
 
 interface Props {
@@ -55,16 +55,11 @@ export function SettingsView({ updater, version, appearance, onAppearance, heade
   const [state, setState] = useState<SettingsState | null>(null);
   /** Sauvegardes restées dans l'ancien dossier, en attente d'une décision. */
   const [left, setLeft] = useState(0);
-  const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    if (message) showToast(message);
-  }, [message]);
 
   const run = (action: () => Promise<unknown>) => {
-    setMessage(null);
     setError(null);
-    action().catch((e) => setError(writeError(e, t)));
+    action().catch((e) => setError(errorMessage(e, t)));
   };
   useEffect(() => run(async () => setState(await readSettings())), []);
 
@@ -143,7 +138,7 @@ export function SettingsView({ updater, version, appearance, onAppearance, heade
                   {choice<LanguageChoice>(
                     language,
                     ["system", "fr", "en"],
-                    (v) => (applyLanguage(v), setLanguage(v), setMessage(null)),
+                    (v) => (applyLanguage(v), setLanguage(v)),
                     t("settings.language"),
                   )}
                 </div>
@@ -209,7 +204,7 @@ export function SettingsView({ updater, version, appearance, onAppearance, heade
                             run(async () => {
                               const count = await moveBackups();
                               setLeft(0);
-                              setMessage(t("settings.moved", { count }));
+                              showToast(t("settings.moved", { count }));
                             })
                           }
                         >
@@ -235,7 +230,7 @@ export function SettingsView({ updater, version, appearance, onAppearance, heade
                           onClick={() =>
                             run(async () => {
                               const count = await cleanBackups();
-                              setMessage(count ? t("settings.cleaned", { count }) : t("settings.nothing"));
+                              showToast(count ? t("settings.cleaned", { count }) : t("settings.nothing"));
                             })
                           }
                         >
@@ -259,7 +254,7 @@ export function SettingsView({ updater, version, appearance, onAppearance, heade
                     <span>{t("settings.version", { version })}</span>
                     {!updater.enabled && <span className="setting-footer">{t("update.disabled")}</span>}
                   </span>
-                  <button className="button" disabled={!updater.enabled || updater.checking} onClick={() => updater.check(true)}>
+                  <button className="button" disabled={!updater.enabled || updater.checking || updater.installing} onClick={() => updater.check(true)}>
                     {t(updater.checking ? "update.checking" : "update.check")}
                   </button>
                 </div>

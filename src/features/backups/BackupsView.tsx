@@ -1,10 +1,11 @@
 import { BrowserSelect } from "../../BrowserSelect";
 import { Trash2 } from "lucide-react";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { deleteBackup, listBackups, openBackupFolder, readSources, restoreBackup, revealBackup, type Backup, type ProfileRef } from "../../api";
 import { useWriteStatus } from "../../useWriteStatus";
-import { writeError } from "../../writeError";
+import { errorMessage } from "../../errorMessage";
+import { Modal } from "../../Modal";
 import { showToast } from "aervorn-ui";
 
 const tools: Record<string, string> = { faviconsync: "FaviconSync", twins: "Twins", ghosts: "Ghosts", echo: "Echo" };
@@ -17,10 +18,6 @@ export function BackupsView({ headerExtra, onRestored }: { headerExtra: ReactNod
   const [backups, setBackups] = useState<Backup[] | null>(null);
   const [pending, setPending] = useState<Backup | null>(null);
   const [writing, setWriting] = useState(false);
-  const [restored, setRestored] = useState(false);
-  useEffect(() => {
-    if (restored) showToast(t("backups.restored"));
-  }, [restored, t]);
   const [error, setError] = useState<string | null>(null);
   const status = useWriteStatus(pending ? profileId : null);
 
@@ -31,15 +28,24 @@ export function BackupsView({ headerExtra, onRestored }: { headerExtra: ReactNod
         const last = localStorage.getItem("profile");
         setProfileId(sources.profiles.find((p) => p.id === last)?.id ?? sources.profiles[0]?.id ?? "");
       },
-      (e) => setError(String(e)),
+      (e) => setError(errorMessage(e, t)),
     );
   }, []);
 
-  const reload = useCallback(() => {
+  /** Augmente après chaque changement : la liste est relue. */
+  const [round, setRound] = useState(0);
+  const reload = () => setRound((n) => n + 1);
+  useEffect(() => {
     if (!profileId) return;
-    listBackups(profileId).then(setBackups, (e) => setError(writeError(e, t)));
-  }, [profileId, t]);
-  useEffect(reload, [reload]);
+    let stale = false;
+    listBackups(profileId).then(
+      (found) => !stale && setBackups(found),
+      (e) => !stale && setError(errorMessage(e, t)),
+    );
+    return () => {
+      stale = true;
+    };
+  }, [profileId, round, t]);
 
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "medium" });
   const blocked = status?.running
@@ -56,11 +62,11 @@ export function BackupsView({ headerExtra, onRestored }: { headerExtra: ReactNod
     setError(null);
     try {
       await restoreBackup(profileId, pending!.id);
-      setRestored(true);
+      showToast(t("backups.restored"));
       onRestored();
       reload();
     } catch (e) {
-      setError(writeError(e, t));
+      setError(errorMessage(e, t));
     } finally {
       setWriting(false);
       setPending(null);
@@ -72,7 +78,7 @@ export function BackupsView({ headerExtra, onRestored }: { headerExtra: ReactNod
       <header className="header" data-tauri-drag-region>
         <h1>{t("nav.backups")}</h1>
         <div className="spacer" data-tauri-drag-region />
-        <button className="button" onClick={() => openBackupFolder().catch((e) => setError(writeError(e, t)))}>
+        <button className="button" onClick={() => openBackupFolder().catch((e) => setError(errorMessage(e, t)))}>
           {t("backups.openFolder")}
         </button>
         <BrowserSelect
@@ -81,7 +87,7 @@ export function BackupsView({ headerExtra, onRestored }: { headerExtra: ReactNod
           options={profiles.map((p) => ({ id: p.id, browserId: p.browserId, label: `${p.browserName} — ${p.profileName}` }))}
           onChange={(id) => {
             setBackups(null);
-            setRestored(false);
+            setError(null);
             setProfileId(id);
           }}
         />
@@ -102,17 +108,17 @@ export function BackupsView({ headerExtra, onRestored }: { headerExtra: ReactNod
             </span>
             {b.beforeRestore && <span className="chip">{t("backups.beforeRestore")}</span>}
             <span className="chip">{toolName(b)}</span>
-            <button className="button" onClick={() => revealBackup(profileId, b.id).catch((e) => setError(writeError(e, t)))}>
+            <button className="button" onClick={() => revealBackup(profileId, b.id).catch((e) => setError(errorMessage(e, t)))}>
               {t("backups.reveal")}
             </button>
-            <button className="button" disabled={b.count === null} onClick={() => (setRestored(false), setPending(b))}>
+            <button className="button" disabled={b.count === null} onClick={() => (setError(null), setPending(b))}>
               {t("backups.restore")}
             </button>
             <button
               className="icon-button"
               title={t("backups.trash")}
               aria-label={t("backups.trash")}
-              onClick={() => deleteBackup(profileId, b.id).then(reload, (e) => setError(writeError(e, t)))}
+              onClick={() => deleteBackup(profileId, b.id).then(reload, (e) => setError(errorMessage(e, t)))}
             >
               <Trash2 size={15} />
             </button>
@@ -121,22 +127,20 @@ export function BackupsView({ headerExtra, onRestored }: { headerExtra: ReactNod
       </div>
 
       {pending && (
-        <div className="backdrop" onKeyDown={(e) => e.key === "Escape" && !writing && setPending(null)}>
-          <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="restore-title">
-            <h3 id="restore-title">{t("backups.confirmTitle")}</h3>
-            <p>{t(`backups.confirm_${pending.category}`, { date: date.format(pending.date) })}</p>
-            <p className="muted">{t("backups.confirmSafety")}</p>
-            {blocked && <p className="notice">{t(blocked)}</p>}
-            <div className="dialog-actions">
-              <button className="button" autoFocus disabled={writing} onClick={() => setPending(null)}>
-                {t("transfer.cancel")}
-              </button>
-              <button className="button danger" disabled={!status || !!blocked || writing} onClick={restore}>
-                {t("backups.restore")}
-              </button>
-            </div>
+        <Modal label={t("backups.confirmTitle")} locked={writing} onClose={() => setPending(null)}>
+          <h3>{t("backups.confirmTitle")}</h3>
+          <p>{t(`backups.confirm_${pending.category}`, { date: date.format(pending.date) })}</p>
+          <p className="muted">{t("backups.confirmSafety")}</p>
+          {blocked && <p className="notice">{t(blocked)}</p>}
+          <div className="dialog-actions">
+            <button className="button" autoFocus disabled={writing} onClick={() => setPending(null)}>
+              {t("transfer.cancel")}
+            </button>
+            <button className="button danger" disabled={!status || !!blocked || writing} onClick={restore}>
+              {t("backups.restore")}
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
     </main>
   );

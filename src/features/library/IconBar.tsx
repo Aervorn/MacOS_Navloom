@@ -3,7 +3,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { saveReport, writeIcons } from "../../api";
 import { useWriteStatus } from "../../useWriteStatus";
-import { writeError } from "../../writeError";
+import { errorMessage } from "../../errorMessage";
+import { Modal } from "../../Modal";
 import type { Row } from "./LibraryView";
 import { iconReport } from "./report";
 import { ScanProgress } from "./ScanProgress";
@@ -39,7 +40,7 @@ export function IconBar({ search, rows, profileId, profileName, onWritten, onErr
       search.clear();
       onWritten(written);
     } catch (e) {
-      setError(writeError(e, t));
+      setError(errorMessage(e, t));
     } finally {
       setWriting(false);
     }
@@ -47,7 +48,7 @@ export function IconBar({ search, rows, profileId, profileName, onWritten, onErr
 
   const exportReport = () => {
     const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "long", timeStyle: "short" }).format(new Date());
-    saveReport(t("icons.file"), iconReport(rows, icons!, profileName, t, date)).catch((e) => onError(String(e)));
+    saveReport(t("icons.file"), iconReport(rows, icons!, profileName, t, date)).catch((e) => onError(errorMessage(e, t)));
   };
 
   return (
@@ -86,23 +87,21 @@ export function IconBar({ search, rows, profileId, profileName, onWritten, onErr
       )}
 
       {confirming && (
-        <div className="backdrop" onKeyDown={(e) => e.key === "Escape" && !writing && setConfirming(false)}>
-          <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="icons-title">
-            <h3 id="icons-title">{t("icons.confirmTitle", { count: found })}</h3>
-            <p className="muted">{profileName}</p>
-            <p>{t("icons.backup")}</p>
-            {status?.running && <p className="notice">{t("write.running")}</p>}
-            {error && <p className="notice">{error}</p>}
-            <div className="dialog-actions">
-              <button className="button" autoFocus disabled={writing} onClick={() => setConfirming(false)}>
-                {t("transfer.cancel")}
-              </button>
-              <button className="button primary" disabled={!status || status.running || writing} onClick={write}>
-                {t("icons.write")}
-              </button>
-            </div>
+        <Modal label={t("icons.confirmTitle", { count: found })} locked={writing} onClose={() => setConfirming(false)}>
+          <h3>{t("icons.confirmTitle", { count: found })}</h3>
+          <p className="muted">{profileName}</p>
+          <p>{t("icons.backup")}</p>
+          {status?.running && <p className="notice">{t("write.running")}</p>}
+          {error && <p className="notice">{error}</p>}
+          <div className="dialog-actions">
+            <button className="button" autoFocus disabled={writing} onClick={() => setConfirming(false)}>
+              {t("transfer.cancel")}
+            </button>
+            <button className="button primary" disabled={!status || status.running || writing} onClick={write}>
+              {t("icons.write")}
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

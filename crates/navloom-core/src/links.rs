@@ -7,7 +7,7 @@
 use std::collections::{HashMap, HashSet};
 use std::error::Error;
 use std::future::Future;
-use std::net::Ipv4Addr;
+use std::net::{Ipv4Addr, Ipv6Addr};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -60,7 +60,14 @@ impl Verdict {
 /// Box, imprimante, NAS… : réseau local ou machine elle-même.
 pub fn is_private_host(host: &str) -> bool {
     let host = host.to_ascii_lowercase();
-    if host == "localhost" || [".local", ".lan", ".home.arpa", ".localdomain"].iter().any(|s| host.ends_with(s)) {
+    // Une adresse IPv6 est entre crochets dans une URL.
+    if let Some(ip) = host.strip_prefix('[').and_then(|h| h.strip_suffix(']')) {
+        return ip.parse::<Ipv6Addr>().is_ok_and(|ip| ip.is_loopback() || ip.is_unique_local() || ip.is_unicast_link_local());
+    }
+    // Un nom sans point (« nas », « localhost ») n'existe pas sur Internet.
+    if !host.contains('.')
+        || [".local", ".lan", ".home.arpa", ".localdomain", ".internal"].iter().any(|s| host.ends_with(s))
+    {
         return true;
     }
     host.parse::<Ipv4Addr>().is_ok_and(|ip| ip.is_private() || ip.is_loopback() || ip.is_link_local())
@@ -191,6 +198,14 @@ pub struct Report {
     pub cancelled: bool,
 }
 
+/// L'attente avant le second passage, interrompue par « Arrêter ».
+pub(crate) async fn pause(delay: Duration, cancel: &AtomicBool) {
+    let end = tokio::time::Instant::now() + delay;
+    while !cancel.load(Ordering::Relaxed) && tokio::time::Instant::now() < end {
+        tokio::time::sleep(Duration::from_millis(200).min(delay)).await;
+    }
+}
+
 /// Des requêtes simultanées en nombre limité, au total et par hôte.
 async fn pass<F, Fut>(
     urls: &[String],
@@ -264,7 +279,7 @@ where
         urls.iter().filter(|u| results.get(*u).is_some_and(Verdict::is_retryable)).cloned().collect();
     if !again.is_empty() && !cancel.load(Ordering::Relaxed) {
         progress(Progress { pass: 2, done: 0, total: again.len(), url: String::new() });
-        tokio::time::sleep(retry_delay).await;
+        pause(retry_delay, cancel).await;
         results.extend(pass(&again, &check, RETRY_CONCURRENCY, 2, cancel, &progress).await);
     }
 

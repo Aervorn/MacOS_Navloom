@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { applyEcho, type Comparison, type EchoRequest, type EchoSummary, type ProfileRef } from "../../api";
 import { useWriteStatus } from "../../useWriteStatus";
-import { writeError } from "../../writeError";
+import { errorMessage } from "../../errorMessage";
+import { Modal } from "../../Modal";
 
 interface Props {
   source: ProfileRef;
@@ -42,7 +43,7 @@ export function EchoApply({ source, target, comparison, mirror, match, options, 
       setConfirming(false);
       onDone(summary);
     } catch (e) {
-      setError(writeError(e, t));
+      setError(errorMessage(e, t));
     } finally {
       setWriting(false);
     }
@@ -68,31 +69,29 @@ export function EchoApply({ source, target, comparison, mirror, match, options, 
       </div>
 
       {confirming && (
-        <div className="backdrop" onKeyDown={(e) => e.key === "Escape" && !writing && setConfirming(false)}>
-          <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="echo-title">
-            <h3 id="echo-title">{t(mirror ? "echo.confirmMirror" : "echo.confirmMerge", { count: added })}</h3>
-            <p className="muted">
-              {name(source)} → {name(target)}
-            </p>
-            {mirror && <p className="notice">{t("echo.confirmRemoved", { added, removed })}</p>}
-            <p>{t("echo.backup")}</p>
-            {blocked && <p className="notice">{t(blocked)}</p>}
-            {status?.sync === "unknown" && <p className="notice">{t("echo.syncUnknown")}</p>}
-            {error && <p className="notice">{error}</p>}
-            <div className="dialog-actions">
-              <button className="button" autoFocus disabled={writing} onClick={() => setConfirming(false)}>
-                {t("transfer.cancel")}
-              </button>
-              <button
-                className={mirror ? "button danger" : "button primary"}
-                disabled={!status || !!blocked || writing}
-                onClick={apply}
-              >
-                {t(writing ? "echo.copying" : mirror ? "echo.applyMirrorNow" : "echo.applyMergeNow")}
-              </button>
-            </div>
+        <Modal label={t(mirror ? "echo.confirmMirror" : "echo.confirmMerge", { count: added })} locked={writing} onClose={() => setConfirming(false)}>
+          <h3>{t(mirror ? "echo.confirmMirror" : "echo.confirmMerge", { count: added })}</h3>
+          <p className="muted">
+            {name(source)} → {name(target)}
+          </p>
+          {mirror && <p className="notice">{t("echo.confirmRemoved", { added, removed })}</p>}
+          <p>{t("echo.backup")}</p>
+          {blocked && <p className="notice">{t(blocked)}</p>}
+          {status?.sync === "unknown" && <p className="notice">{t("echo.syncUnknown")}</p>}
+          {error && <p className="notice">{error}</p>}
+          <div className="dialog-actions">
+            <button className="button" autoFocus disabled={writing} onClick={() => setConfirming(false)}>
+              {t("transfer.cancel")}
+            </button>
+            <button
+              className={mirror ? "button danger" : "button primary"}
+              disabled={!status || !!blocked || writing}
+              onClick={apply}
+            >
+              {t(writing ? "echo.copying" : mirror ? "echo.applyMirrorNow" : "echo.applyMergeNow")}
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
     </footer>
   );

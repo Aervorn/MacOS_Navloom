@@ -1,7 +1,7 @@
 import type { Removal, Why } from "../../api";
 import type { Row } from "./LibraryView";
 
-/** Pourquoi ce favori peut être mis au panier ; `null` : rien à lui reprocher, ou pas supprimable. */
+/** Pourquoi ce favori peut être marqué « à supprimer » ; `null` : rien à lui reprocher, ou pas supprimable. */
 export function reasonFor(row: Row): Why | null {
   if (row.source !== "local" || !row.nodeId) return null;
   if (row.finding) return row.finding.category === "dead" ? "dead" : "checked";
@@ -10,15 +10,16 @@ export function reasonFor(row: Row): Why | null {
 
 export const toRemoval = (row: Row): Removal => ({ nodeId: row.nodeId, url: row.url, why: reasonFor(row)! });
 
-/** Les copies en trop : on garde celle du compte s'il y en a une, sinon la première. */
-export function extraCopies(rows: Row[]) {
-  const kept = new Set(rows.filter((r) => r.source === "account").map((r) => r.url));
-  return rows.filter((r) => {
-    if (r.copies < 2 || r.source !== "local") return false;
-    if (kept.has(r.url)) return true;
-    kept.add(r.url);
-    return false;
-  });
+/** Les copies en trop : on garde celle du compte s'il y en a une, sinon la première qui n'est pas déjà marquée. */
+export function extraCopies(rows: Row[], basket: Set<string>) {
+  const account = new Set(rows.filter((r) => r.source === "account").map((r) => r.url));
+  const kept = new Map<string, Row>();
+  const local = rows.filter((r) => r.copies > 1 && r.source === "local");
+  for (const row of local) {
+    const current = kept.get(row.url);
+    if (!account.has(row.url) && (!current || (basket.has(current.key) && !basket.has(row.key)))) kept.set(row.url, row);
+  }
+  return local.filter((r) => kept.get(r.url) !== r);
 }
 
 /** Les adresses (hors pages mortes) dont il ne resterait aucune copie. */

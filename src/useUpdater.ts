@@ -1,8 +1,13 @@
+import { showToast } from "aervorn-ui";
 import { useCallback, useEffect, useState } from "react";
-import { checkUpdate, installUpdate, updatesEnabled } from "./api";
+import { useTranslation } from "react-i18next";
+import { checkUpdate, installUpdate, updatesEnabled, type UpdateInfo } from "./api";
+import { errorMessage } from "./errorMessage";
 
 const DAY = 24 * 60 * 60 * 1000;
 
+/** Même système que Glypho : la ligne de la barre latérale annonce la version, la fenêtre propose de
+ * l'installer, et tout le reste (à jour, erreur, téléchargement) passe par un message bref. */
 export interface Updater {
   enabled: boolean;
   checking: boolean;
@@ -13,27 +18,26 @@ export interface Updater {
   version: string | null;
   /** Ses notes de version. */
   notes: string;
-  /** Le résultat à montrer : après une recherche demandée, ou pour installer. */
-  dialog: "available" | "upToDate" | "error" | null;
-  error: string | null;
+  dialogOpen: boolean;
   auto: boolean;
   setAuto: (auto: boolean) => void;
-  /** `announce` : montrer le résultat dans une fenêtre (menu de macOS, Réglages) ; sinon seule la ligne de la barre change. */
+  /** `announce` : recherche demandée par le menu ou les Réglages, le résultat s'affiche ; sinon seule la ligne de la barre change. */
   check: (announce?: boolean) => void;
   open: () => void;
   close: () => void;
   install: () => void;
 }
 
-export function useUpdater(): Updater {
-  const [enabled, setEnabled] = useState(false);
+/** `current` : la version installée. */
+export function useUpdater(current: string): Updater {
+  const { t } = useTranslation();
+  // Dès le départ dans l'app publiée : sinon la ligne afficherait « Version » le temps que Rust réponde.
+  const [enabled, setEnabled] = useState(!import.meta.env.DEV);
   const [checking, setChecking] = useState(false);
   const [upToDate, setUpToDate] = useState(false);
   const [installing, setInstalling] = useState(false);
-  const [version, setVersion] = useState<string | null>(null);
-  const [notes, setNotes] = useState("");
-  const [dialog, setDialog] = useState<Updater["dialog"]>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [found, setFound] = useState<UpdateInfo | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [auto, setAutoState] = useState(() => localStorage.getItem("autoUpdate") !== "off");
 
   useEffect(() => {
@@ -43,22 +47,19 @@ export function useUpdater(): Updater {
     );
   }, []);
 
+  const store = useCallback((update: UpdateInfo | null) => {
+    setFound(update);
+    setUpToDate(!update);
+  }, []);
+
   // Au lancement puis une fois par jour, sans rien afficher d'autre que la ligne de la barre latérale.
   useEffect(() => {
     if (!enabled || !auto) return;
-    const run = () =>
-      checkUpdate().then(
-        (found) => {
-          setVersion(found?.version ?? null);
-          setNotes(found?.notes ?? "");
-          setUpToDate(!found);
-        },
-        () => {}, // pas de réseau : on réessaiera
-      );
-    void run();
+    const run = () => void checkUpdate().then(store, () => {}); // pas de réseau : on réessaiera
+    run();
     const timer = setInterval(run, DAY);
     return () => clearInterval(timer);
-  }, [enabled, auto]);
+  }, [enabled, auto, store]);
 
   const setAuto = (next: boolean) => {
     setAutoState(next);
@@ -66,32 +67,37 @@ export function useUpdater(): Updater {
     else localStorage.setItem("autoUpdate", "off");
   };
 
-  const check = useCallback((announce?: boolean) => {
-    setChecking(true);
-    checkUpdate()
-      .then(
-        (found) => {
-          setVersion(found?.version ?? null);
-          setNotes(found?.notes ?? "");
-          setUpToDate(!found);
-          if (found) setDialog("available");
-          else if (announce) setDialog("upToDate");
-        },
-        (e) => {
-          setError(String(e));
-          setDialog("error");
-        },
-      )
-      .finally(() => setChecking(false));
-  }, []);
+  const check = useCallback(
+    (announce = false) => {
+      if (!enabled) {
+        if (announce) showToast(t("update.disabled"));
+        return;
+      }
+      if (checking || installing) return;
+      setChecking(true);
+      checkUpdate()
+        .then(
+          (update) => {
+            store(update);
+            if (!announce) return;
+            if (update) setDialogOpen(true);
+            else showToast(t("update.upToDate", { version: current }));
+          },
+          (e) => showToast(t("update.error", { message: errorMessage(e, t) })),
+        )
+        .finally(() => setChecking(false));
+    },
+    [enabled, checking, installing, store, current, t],
+  );
 
   const install = () => {
+    setDialogOpen(false);
     setInstalling(true);
+    showToast(t("update.downloading"));
     // En cas de succès l'app redémarre.
     installUpdate().catch((e) => {
       setInstalling(false);
-      setError(String(e));
-      setDialog("error");
+      showToast(t("update.installError", { message: errorMessage(e, t) }));
     });
   };
 
@@ -100,15 +106,14 @@ export function useUpdater(): Updater {
     checking,
     upToDate,
     installing,
-    version,
-    notes,
-    dialog,
-    error,
+    version: found?.version ?? null,
+    notes: found?.notes ?? "",
+    dialogOpen,
     auto,
     setAuto,
     check,
-    open: () => setDialog("available"),
-    close: () => setDialog(null),
+    open: () => setDialogOpen(true),
+    close: useCallback(() => setDialogOpen(false), []),
     install,
   };
 }

@@ -37,10 +37,10 @@ fn verdicts() {
 
 #[test]
 fn private_hosts() {
-    for host in ["localhost", "nas.local", "192.168.1.45", "10.0.0.1", "172.20.0.1"] {
+    for host in ["localhost", "nas", "nas.local", "nas.internal", "192.168.1.45", "10.0.0.1", "172.20.0.1", "[::1]", "[fd12::1]", "[fe80::1]"] {
         assert!(is_private_host(host), "{host}");
     }
-    for host in ["a.example", "172.32.0.1", "8.8.8.8"] {
+    for host in ["a.example", "172.32.0.1", "8.8.8.8", "[2001:4860:4860::8888]"] {
         assert!(!is_private_host(host), "{host}");
     }
 }
@@ -75,6 +75,21 @@ async fn cancel_stops_the_scan() {
     let check = |_: String| std::future::pending::<Verdict>();
     let report = scan(vec!["a".into()], check, Duration::ZERO, &AtomicBool::new(true), |_| {}).await;
     assert!(report.cancelled && report.findings.is_empty());
+}
+
+#[tokio::test]
+async fn stop_does_not_wait_for_the_second_pass() {
+    let cancel = Arc::new(AtomicBool::new(false));
+    let stop = cancel.clone();
+    let check = |_: String| async { Verdict::Uncertain(Reason { code: "timeout", value: None }, true) };
+    let progress = move |p: navloom_core::links::Progress| {
+        if p.pass == 2 {
+            stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
+    };
+    let scan = scan(vec!["a".into()], check, Duration::from_secs(60), &cancel, progress);
+    let report = tokio::time::timeout(Duration::from_secs(5), scan).await.expect("arrêt trop lent");
+    assert!(report.cancelled);
 }
 
 #[tokio::test]

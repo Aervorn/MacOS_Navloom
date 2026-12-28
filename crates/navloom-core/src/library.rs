@@ -124,12 +124,12 @@ pub fn web_urls(id: &str) -> Result<Vec<String>, String> {
 
 /// `id` vient de l'interface : seul un profil réellement trouvé est lu ou écrit.
 fn locate(id: &str) -> Result<(&'static Browser, PathBuf), String> {
-    let (browser_id, folder) = id.split_once('/').ok_or("profil inconnu")?;
-    let browser = KNOWN.iter().find(|b| b.id == browser_id).ok_or("profil inconnu")?;
+    let (browser_id, folder) = id.split_once('/').ok_or("unknownProfile")?;
+    let browser = KNOWN.iter().find(|b| b.id == browser_id).ok_or("unknownProfile")?;
     let profile = profiles::all(browser)
         .into_iter()
         .find(|p| p.directory.file_name().is_some_and(|f| f == folder))
-        .ok_or("profil inconnu")?;
+        .ok_or("unknownProfile")?;
     Ok((browser, profile.directory))
 }
 

@@ -46,7 +46,7 @@ Choisis un profil de navigateur dans la barre latérale : les cinq premières vu
 
 Parcours et recherche les favoris du profil, avec leurs dossiers et leurs icônes. En sélectionner un affiche son emplacement et ce qui ne va pas. **À corriger** rassemble les favoris sans icône, les doublons et les liens morts.
 
-Les suppressions passent par un **panier** : tu y ajoutes des favoris depuis n'importe quelle vue, tu vérifies, puis tu supprimes en une fois. Navloom garde toujours au moins une copie de chaque adresse.
+Pour supprimer, tu **marques** des favoris depuis n'importe quelle vue (**Marquer à supprimer**), tu vérifies la liste, puis tu supprimes tout en une fois. Navloom garde toujours au moins une copie de chaque adresse.
 
 ### ⭐ Sans icône : les favicons manquantes
 
@@ -58,13 +58,13 @@ Après un changement de navigateur, un import de favoris ou un bug, beaucoup de 
 
 ### 🟦 Doublons
 
-Les favoris qui pointent sur **exactement** la même URL sont regroupés. **Garder 1 exemplaire de chaque** met toutes les autres copies dans le panier.
+Les favoris qui pointent sur **exactement** la même URL sont regroupés. **Garder 1 exemplaire de chaque** marque toutes les autres copies à supprimer.
 
 - **Limites :** les URL qui ne diffèrent que légèrement (`http`/`https`, `www`, `/` final) ne sont *pas* considérées comme des doublons.
 
 ### 👻 Liens morts
 
-Navloom demande à chaque page si elle répond encore et classe les problèmes en **Morts** (404/410, domaine qui n'existe plus), **À vérifier** (délai dépassé, erreur serveur, certificat invalide…) et **Redirigés** (vers un autre site ou vers la page d'accueil). Ouvre une page depuis son détail pour la vérifier, puis ajoute-la au panier. Un rapport texte peut être exporté.
+Navloom demande à chaque page si elle répond encore et classe les problèmes en **Morts** (404/410, domaine qui n'existe plus), **À vérifier** (délai dépassé, erreur serveur, certificat invalide…) et **Redirigés** (vers un autre site ou vers la page d'accueil). Ouvre une page depuis son détail pour la vérifier, puis marque-la à supprimer. Un rapport texte peut être exporté.
 
 - **Limites :** certains sites répondent « page introuvable » aux visiteurs non connectés alors que la page existe pour toi : vérifie toujours avant de supprimer.
 
@@ -160,6 +160,15 @@ Tu viens de la 0.2.0 ? Accepte la mise à jour proposée par l'app. Tu viens d'u
 Tes autorisations et tes sauvegardes sont conservées d'une version à l'autre.
 
 ## 📝 Historique des versions
+
+### 0.3.1
+- Le « panier » disparaît : on **marque** maintenant les favoris « à supprimer », puis on les supprime en une fois.
+- Nouvelle fenêtre de mise à jour, la même que dans mes autres applis : version proposée, version installée et nouveautés. Le résultat d'une recherche s'affiche en message bref.
+- Les messages d'erreur sont traduits et plus clairs. Dans Ferry, une fenêtre qui ne s'ouvre pas n'est plus annoncée comme un problème de lecture.
+- **Garder 1 exemplaire de chaque** tient compte des copies que tu as déjà marquées, et un lien qui répond à nouveau n'est plus marqué à supprimer.
+- Réseau local : les appareils désignés par un nom court (`http://nas:5000`) ou une adresse IPv6 sont reconnus, pour les icônes comme pour les liens.
+- **Arrêter** interrompt tout de suite une vérification, même entre les deux passages.
+- « Synchro des favoris active » ouvre directement l'explication, Échap ferme toujours les fenêtres, et plusieurs petits défauts d'affichage sont corrigés.
 
 ### 0.3.0
 - Navloom a été reconstruit avec Tauri, Rust et React, avec une nouvelle interface, claire ou sombre.
