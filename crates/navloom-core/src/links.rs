@@ -3,6 +3,9 @@
 //! On envoie un GET et on abandonne le corps dès les en-têtes (beaucoup de serveurs répondent
 //! mal à HEAD). Les redirections sont suivies à la main, pour choisir à chaque saut s'il faut
 //! vérifier le certificat : seuls les hôtes du réseau local peuvent en avoir un invalide.
+//!
+//! Sans connexion, tous les domaines semblent introuvables. Aucun lien n'est donc déclaré mort pour
+//! cette raison sans avoir vérifié, juste après, qu'un autre site répond.
 
 use std::collections::{HashMap, HashSet};
 use std::error::Error;
@@ -23,6 +26,8 @@ const CONCURRENCY: usize = 16;
 const RETRY_CONCURRENCY: usize = 6;
 const PER_HOST: usize = 4;
 const RETRY_DELAY: Duration = Duration::from_secs(5);
+/// Interrogé pour savoir si la connexion marche, quand aucun site des favoris n'a encore répondu.
+const REFERENCE: &str = "https://github.com/";
 
 /// Pourquoi un lien n'est pas « vivant » ; l'interface traduit le code.
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -55,6 +60,15 @@ impl Verdict {
     fn is_retryable(&self) -> bool {
         matches!(self, Verdict::Unresolved(_) | Verdict::Uncertain(_, true))
     }
+
+    /// Un serveur a répondu, même par une erreur : la connexion marche.
+    fn answered(&self) -> bool {
+        match self {
+            Verdict::Alive | Verdict::Moved(_) => true,
+            Verdict::Dead(r) | Verdict::Uncertain(r, _) => matches!(r.code, "http" | "redirectLoop"),
+            Verdict::Unresolved(_) => false,
+        }
+    }
 }
 
 /// Box, imprimante, NAS… : réseau local ou machine elle-même.
@@ -71,6 +85,20 @@ pub fn is_private_host(host: &str) -> bool {
         return true;
     }
     host.parse::<Ipv4Addr>().is_ok_and(|ip| ip.is_private() || ip.is_loopback() || ip.is_link_local())
+}
+
+/// Une adresse d'Internet (ni box, ni NAS) : elle seule renseigne sur la connexion.
+fn is_public(address: &str) -> bool {
+    Url::parse(address).is_ok_and(|u| u.host_str().is_some_and(|h| !is_private_host(h)))
+}
+
+/// Nom introuvable. Celui d'un appareil local ne prouve rien : on est peut-être sur un autre réseau.
+pub fn unresolved(host: &str) -> Verdict {
+    if is_private_host(host) {
+        Verdict::Uncertain(reason("dns"), true)
+    } else {
+        Verdict::Unresolved(reason("dns"))
+    }
 }
 
 fn normalized_host(url: &Url) -> Option<String> {
@@ -115,7 +143,7 @@ pub(crate) fn classify(error: &reqwest::Error, url: &Url) -> Verdict {
     }
     let private = url.host_str().is_some_and(is_private_host);
     if text.contains("dns error") {
-        Verdict::Unresolved(reason("dns"))
+        unresolved(url.host_str().unwrap_or_default())
     } else if certificate || text.contains("certificate") {
         Verdict::Uncertain(reason("tls"), false)
     } else if private && text.contains("no route to host") {
@@ -259,14 +287,26 @@ where
     results
 }
 
+/// Est-ce qu'un des sites témoins répond ?
+async fn is_online<F, Fut>(witnesses: &[String], check: &F, cancel: &AtomicBool) -> bool
+where
+    F: Fn(String) -> Fut,
+    Fut: Future<Output = Verdict> + Send + 'static,
+{
+    pass(witnesses, check, witnesses.len(), 2, cancel, &|_| {}).await.values().any(Verdict::answered)
+}
+
 /// Une vérification par adresse exacte, puis un second passage sur les échecs passagers.
+///
+/// Erreurs : `offline` (aucun site d'Internet n'a répondu) et `connectionLost` (coupure en cours de
+/// route). Il n'y a alors aucun résultat : ils seraient faux.
 pub async fn scan<F, Fut>(
     urls: Vec<String>,
     check: F,
     retry_delay: Duration,
     cancel: &AtomicBool,
     progress: impl Fn(Progress),
-) -> Report
+) -> Result<Report, String>
 where
     F: Fn(String) -> Fut,
     Fut: Future<Output = Verdict> + Send + 'static,
@@ -280,7 +320,50 @@ where
     if !again.is_empty() && !cancel.load(Ordering::Relaxed) {
         progress(Progress { pass: 2, done: 0, total: again.len(), url: String::new() });
         pause(retry_delay, cancel).await;
-        results.extend(pass(&again, &check, RETRY_CONCURRENCY, 2, cancel, &progress).await);
+
+        // Témoins : deux sites qui viennent de répondre, puis la référence.
+        let mut witnesses: Vec<String> = urls
+            .iter()
+            .filter(|u| is_public(u) && results.get(*u).is_some_and(Verdict::answered))
+            .take(2)
+            .cloned()
+            .collect();
+        let no_connection = if witnesses.is_empty() { "offline" } else { "connectionLost" };
+        witnesses.push(REFERENCE.into());
+        // Un échec du réseau, pas une réponse du serveur
+        let failed = |results: &HashMap<String, Verdict>| {
+            again.iter().any(|u| is_public(u) && results.get(u).is_some_and(|v| v.is_retryable() && !v.answered()))
+        };
+        let stopped = || cancel.load(Ordering::Relaxed);
+
+        if !stopped() && failed(&results) && !is_online(&witnesses, &check, cancel).await && !stopped() {
+            return Err(no_connection.into());
+        }
+        let lost = Arc::new(AtomicBool::new(false));
+        let confirm = |url: String| {
+            let request = check(url);
+            let witnesses: Vec<Fut> = witnesses.iter().map(|w| check(w.clone())).collect();
+            let lost = lost.clone();
+            async move {
+                let verdict = request.await;
+                // Vérifié à chaque fois : la connexion peut tomber, puis revenir avant la fin.
+                if matches!(verdict, Verdict::Unresolved(_)) {
+                    let mut online = false;
+                    for witness in witnesses {
+                        online = online || witness.await.answered();
+                    }
+                    if !online {
+                        lost.store(true, Ordering::Relaxed);
+                    }
+                }
+                verdict
+            }
+        };
+        results.extend(pass(&again, &confirm, RETRY_CONCURRENCY, 2, cancel, &progress).await);
+        let lost = lost.load(Ordering::Relaxed) || failed(&results) && !is_online(&witnesses, &check, cancel).await;
+        if lost && !stopped() {
+            return Err("connectionLost".into());
+        }
     }
 
     let mut findings: Vec<Finding> = results
@@ -296,7 +379,7 @@ where
         })
         .collect();
     findings.sort_by_key(|f| f.url.to_lowercase());
-    Report { checked: urls.len(), findings, cancelled: cancel.load(Ordering::Relaxed) }
+    Ok(Report { checked: urls.len(), findings, cancelled: cancel.load(Ordering::Relaxed) })
 }
 
 /// Vérifie de vraies adresses.
@@ -306,5 +389,5 @@ pub async fn check_all(urls: Vec<String>, cancel: &AtomicBool, progress: impl Fn
         let checker = checker.clone();
         async move { checker.check(&url).await }
     };
-    Ok(scan(urls, check, RETRY_DELAY, cancel, progress).await)
+    scan(urls, check, RETRY_DELAY, cancel, progress).await
 }

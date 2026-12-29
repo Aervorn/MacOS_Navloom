@@ -398,6 +398,8 @@
     "unknownBrowser": "Ce navigateur n'est pas pris en charge.",
     "badAddress": "Cette adresse ne peut pas être ouverte.",
     "openFailed": "macOS n'a pas pu l'ouvrir.",
+    "offline": "Pas de connexion à Internet : les liens n'ont pas été vérifiés.",
+    "connectionLost": "Connexion à Internet perdue pendant la vérification : ses résultats seraient faux, ils ont été ignorés.",
     "unknown": "Erreur inattendue : {{detail}}"
   }
 }

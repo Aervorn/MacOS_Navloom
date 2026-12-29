@@ -66,7 +66,7 @@ Les favoris qui pointent sur **exactement** la même URL sont regroupés. **Gard
 
 Navloom demande à chaque page si elle répond encore et classe les problèmes en **Morts** (404/410, domaine qui n'existe plus), **À vérifier** (délai dépassé, erreur serveur, certificat invalide…) et **Redirigés** (vers un autre site ou vers la page d'accueil). Ouvre une page depuis son détail pour la vérifier, puis marque-la à supprimer. Un rapport texte peut être exporté.
 
-- **Limites :** certains sites répondent « page introuvable » aux visiteurs non connectés alors que la page existe pour toi : vérifie toujours avant de supprimer.
+- **Limites :** certains sites répondent « page introuvable » aux visiteurs non connectés alors que la page existe pour toi : vérifie toujours avant de supprimer. Sans connexion à Internet, ou si elle se coupe en cours de route, Navloom le signale et ne donne aucun résultat.
 
 **Supprimer ou écrire** demande que le navigateur soit fermé. Pour supprimer des favoris, sa **synchro des favoris** doit aussi être désactivée, sinon il les remettrait.
 

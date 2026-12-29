@@ -73,6 +73,10 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
   const [category, setCategory] = useState<Category>("dead");
   const clearError = useCallback((message: string) => setError(message), []);
   const links = useLinkCheck(profileId, clearError);
+  const checkLinks = () => {
+    setError(null); // « Pas de connexion » ne doit pas rester après une vérification réussie
+    void links.start();
+  };
   const search = useIconSearch(profileId, clearError);
   const checking = links.progress !== null || search.progress !== null;
   const findings = links.result?.findings;
@@ -298,7 +302,7 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
                 <FileDown size={14} />
                 {t("ferry.export")}
               </button>
-              <button className="button" onClick={links.start}>
+              <button className="button" onClick={checkLinks}>
                 {t("links.again")}
               </button>
             </>
@@ -306,7 +310,7 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
             <>
               <span className="muted">{t("links.intro")}</span>
               <div className="spacer" />
-              <button className="button primary" onClick={links.start}>
+              <button className="button primary" onClick={checkLinks}>
                 {t("links.start")}
               </button>
             </>

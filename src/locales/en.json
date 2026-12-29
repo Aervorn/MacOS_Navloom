@@ -398,6 +398,8 @@
     "unknownBrowser": "This browser isn't supported.",
     "badAddress": "This address can't be opened.",
     "openFailed": "macOS couldn't open it.",
+    "offline": "No Internet connection: the links weren't checked.",
+    "connectionLost": "The Internet connection was lost during the check: its results would be wrong, so they were discarded.",
     "unknown": "Unexpected error: {{detail}}"
   }
 }

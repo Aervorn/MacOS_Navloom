@@ -66,7 +66,7 @@ Bookmarks that point to **exactly** the same URL are grouped together. **Keep on
 
 Navloom asks each page whether it still responds and sorts the problems into **Dead** (404/410, domain that no longer exists), **To check** (timeout, server error, invalid certificate…) and **Redirected** (to another site or to the home page). Open a page from its details to check it, then mark it for deletion. A text report can be exported.
 
-- **Limitations:** some sites answer “not found” to visitors who aren't signed in even though the page exists for you: always check before deleting.
+- **Limitations:** some sites answer “not found” to visitors who aren't signed in even though the page exists for you: always check before deleting. Without an Internet connection, or if it drops along the way, Navloom says so and gives no results.
 
 **Deleting or writing** requires the browser to be closed. To delete bookmarks, its **bookmark sync** must also be off, otherwise the browser would bring them back.
 
