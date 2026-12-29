@@ -8,7 +8,8 @@ import { errorMessage } from "../../errorMessage";
 import { Modal } from "../../Modal";
 import { showToast } from "aervorn-ui";
 
-const tools: Record<string, string> = { faviconsync: "FaviconSync", twins: "Twins", ghosts: "Ghosts", echo: "Echo" };
+/** Outil écrit dans le nom du fichier → vue de la barre latérale (les fichiers gardent les noms de la version Swift). */
+const tools = { faviconsync: "nav.noIcon", twins: "nav.duplicates", ghosts: "nav.dead" } as const;
 
 /** Les sauvegardes d'un profil, avec restauration. */
 export function BackupsView({ headerExtra, onRestored }: { headerExtra: ReactNode; onRestored: () => void }) {
@@ -53,7 +54,11 @@ export function BackupsView({ headerExtra, onRestored }: { headerExtra: ReactNod
     : pending?.category === "bookmarks" && status?.sync === "enabled"
       ? "write.sync"
       : null;
-  const toolName = (b: Backup) => (b.tool ? (tools[b.tool] ?? t("backups.cleanup")) : t("backups.old"));
+  const toolName = ({ tool }: Backup) => {
+    if (!tool) return t("backups.old");
+    if (tool === "echo") return "Echo";
+    return t(tool in tools ? tools[tool as keyof typeof tools] : "backups.cleanup");
+  };
   const content = (b: Backup) =>
     b.count === null ? t("backups.unreadable") : t(`backups.${b.category}`, { count: b.count });
 
