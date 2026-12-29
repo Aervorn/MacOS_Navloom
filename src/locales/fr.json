@@ -1,6 +1,5 @@
 {
   "nav": {
-    "version": "Version",
     "bookmarks": "Favoris",
     "between": "Entre navigateurs",
     "all": "Tous les favoris",
@@ -172,12 +171,16 @@
     "sameProfile": "Choisis une cible différente de la source.",
     "nothing": "Il n'y a rien à copier.",
     "sourceEmpty": "La source n'a aucun favori web : une copie complète viderait la cible.",
-    "trash": "Impossible de mettre ce fichier à la corbeille."
+    "trash": "Impossible de mettre ce fichier à la corbeille.",
+    "busy": "une écriture est encore en cours (navigateur ou sauvegardes). Attends la fin, puis clique sur « Relancer Navloom ».",
+    "relaunching": "Navloom est en train de se relancer : rien n'a été modifié."
   },
   "basket": {
     "count_one": "{{count}} favori à supprimer",
     "count_other": "{{count}} favoris à supprimer",
     "clear": "Tout démarquer",
+    "beforeRelaunch_one": "{{count}} favori est encore marqué à supprimer. Supprime-le ou démarque-le, puis clique sur « Relancer Navloom ».",
+    "beforeRelaunch_other": "{{count}} favoris sont encore marqués à supprimer. Supprime-les ou démarque-les, puis clique sur « Relancer Navloom ».",
     "review": "Supprimer…",
     "title_one": "Supprimer {{count}} favori ?",
     "title_other": "Supprimer {{count}} favoris ?",
@@ -354,26 +357,7 @@
     "cleaned_other": "{{count}} sauvegardes mises à la corbeille.",
     "nothing": "Rien à nettoyer.",
     "hint": "Une sauvegarde est faite avant chaque écriture et chaque restauration. Elles sont comptées séparément pour chaque profil et chaque outil ; celles en trop vont à la corbeille.",
-    "updates": "Mises à jour",
-    "version": "Version {{version}}",
-    "autoUpdate": "Rechercher automatiquement, une fois par jour"
-  },
-  "update": {
-    "title": "Mise à jour disponible",
-    "message": "Navloom {{version}} est disponible — tu as la {{current}}.",
-    "notes": "Nouveautés",
-    "install": "Installer et relancer",
-    "later": "Plus tard",
-    "check": "Rechercher les mises à jour",
-    "rest": "Mises à jour",
-    "checking": "Recherche…",
-    "row": "Mise à jour {{version}}",
-    "rowUpToDate": "Navloom est à jour",
-    "downloading": "Téléchargement de la mise à jour…",
-    "disabled": "Désactivées dans les versions de test.",
-    "upToDate": "Navloom {{version}} est à jour.",
-    "error": "Impossible de rechercher les mises à jour : {{message}}",
-    "installError": "La mise à jour n'a pas été installée : {{message}}"
+    "version": "Version {{version}}"
   },
   "about": {
     "title": "À propos de Navloom",
@@ -414,8 +398,6 @@
     "unknownBrowser": "Ce navigateur n'est pas pris en charge.",
     "badAddress": "Cette adresse ne peut pas être ouverte.",
     "openFailed": "macOS n'a pas pu l'ouvrir.",
-    "updateNetwork": "GitHub ne répond pas. Vérifie ta connexion. ({{detail}})",
-    "updateSignature": "la signature du fichier est invalide. ({{detail}})",
     "unknown": "Erreur inattendue : {{detail}}"
   }
 }

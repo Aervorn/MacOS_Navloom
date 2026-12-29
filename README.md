@@ -130,7 +130,7 @@ To grant Full Disk Access: **System Settings › Privacy & Security › Full Dis
 
 ## 🔒 Privacy
 
-Navloom collects nothing and sends nothing about you. There is no account, no analytics and no tracking. The only network requests are those of the icon search and the dead link check, sent directly to the websites of your own bookmarks to fetch their icons or check that they respond, and the daily update check, which only downloads the list of versions from GitHub (it can be turned off in **Settings**). Navloom only reads your bookmarks, your icons and a few browser settings (profile names, sync status).
+Navloom collects nothing and sends nothing about you. There is no account, no analytics and no tracking. The only network requests are those of the icon search and the dead link check, sent directly to the websites of your own bookmarks to fetch their icons or check that they respond, and the update check (each time Navloom opens, then every 24 hours), which only downloads the details of the latest version from GitHub (it can be turned off in **Settings**). Navloom only reads your bookmarks, your icons and a few browser settings (profile names, sync status).
 
 ## 📥 Installation
 
@@ -153,7 +153,14 @@ Navloom collects nothing and sends nothing about you. There is no account, no an
 
 ## 🔄 Updating
 
-Navloom checks for a new version once a day; when there is one, the version line at the bottom of the sidebar turns into an update button. Nothing is installed without your confirmation. You can also check by hand, or turn the daily check off, in **Settings**. Updates are signed, and Navloom refuses any file that wasn't signed by the author.
+Navloom checks for a new version each time it opens, then every 24 hours. No window opens by itself: the **Updates** row at the bottom of the sidebar shows a dot and the new version number. Click it to read what's new, then **Install and restart**.
+
+To check yourself, click that row, use the Navloom menu › **Check for Updates…**, or **Check now** in Settings › Updates, where you can also turn off the automatic check.
+
+Navloom never restarts while it is writing to a browser, or while bookmarks are marked for deletion: in that case, the row becomes **Restart Navloom**, and nothing is downloaded again.
+
+> [!NOTE]
+> Nothing is installed without your consent. Updates are signed, and Navloom refuses any file that wasn't signed by the author.
 
 Coming from 0.2.0? Accept the update offered by the app. Coming from 0.1.x? Download the new DMG from the [releases page](https://github.com/Aervorn/MacOS_Navloom/releases) and replace the app in your Applications folder.
 

@@ -1,6 +1,5 @@
 {
   "nav": {
-    "version": "Version",
     "bookmarks": "Bookmarks",
     "between": "Between browsers",
     "all": "All bookmarks",
@@ -172,12 +171,16 @@
     "sameProfile": "Choose a target other than the source.",
     "nothing": "There is nothing to copy.",
     "sourceEmpty": "The source has no web bookmarks: a full copy would empty the target.",
-    "trash": "This file couldn't be moved to the Trash."
+    "trash": "This file couldn't be moved to the Trash.",
+    "busy": "a write is still in progress (browser or backups). Wait for it to finish, then click “Restart Navloom”.",
+    "relaunching": "Navloom is restarting: nothing was changed."
   },
   "basket": {
     "count_one": "{{count}} bookmark to delete",
     "count_other": "{{count}} bookmarks to delete",
     "clear": "Unmark all",
+    "beforeRelaunch_one": "{{count}} bookmark is still marked for deletion. Delete or unmark it, then click “Restart Navloom”.",
+    "beforeRelaunch_other": "{{count}} bookmarks are still marked for deletion. Delete or unmark them, then click “Restart Navloom”.",
     "review": "Delete…",
     "title_one": "Delete {{count}} bookmark?",
     "title_other": "Delete {{count}} bookmarks?",
@@ -354,26 +357,7 @@
     "cleaned_other": "{{count}} backups moved to the Trash.",
     "nothing": "Nothing to clean up.",
     "hint": "A backup is made before every write and every restore. They are counted separately for each profile and tool; extra ones go to the Trash.",
-    "updates": "Updates",
-    "version": "Version {{version}}",
-    "autoUpdate": "Check automatically, once a day"
-  },
-  "update": {
-    "title": "Update available",
-    "message": "Navloom {{version}} is available — you have {{current}}.",
-    "notes": "What's new",
-    "install": "Install and restart",
-    "later": "Later",
-    "check": "Check for updates",
-    "rest": "Updates",
-    "checking": "Checking…",
-    "row": "Update {{version}}",
-    "rowUpToDate": "Navloom is up to date",
-    "downloading": "Downloading the update…",
-    "disabled": "Turned off in test builds.",
-    "upToDate": "Navloom {{version}} is up to date.",
-    "error": "Couldn't check for updates: {{message}}",
-    "installError": "The update wasn't installed: {{message}}"
+    "version": "Version {{version}}"
   },
   "about": {
     "title": "About Navloom",
@@ -414,8 +398,6 @@
     "unknownBrowser": "This browser isn't supported.",
     "badAddress": "This address can't be opened.",
     "openFailed": "macOS couldn't open it.",
-    "updateNetwork": "GitHub isn't responding. Check your connection. ({{detail}})",
-    "updateSignature": "the file's signature is invalid. ({{detail}})",
     "unknown": "Unexpected error: {{detail}}"
   }
 }

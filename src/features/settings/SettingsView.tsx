@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { Archive, RefreshCw, SlidersHorizontal } from "lucide-react";
+import { Archive, SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   changeBackupFolder,
@@ -12,13 +12,11 @@ import {
 } from "../../api";
 import { readFontFamilies } from "../../api";
 import { applyFont, applyLanguage, applyTheme, savedFont, savedLanguage, savedTheme, THEMES, type AppearanceChoice, type LanguageChoice, type ThemeChoice } from "../../preferences";
-import type { Updater } from "../../useUpdater";
+import { updater } from "../../updater";
 import { errorMessage } from "../../errorMessage";
-import { showToast } from "aervorn-ui";
+import { showToast, UpdateSettings } from "aervorn-ui";
 
 interface Props {
-  updater: Updater;
-  version: string;
   appearance: AppearanceChoice;
   onAppearance: (choice: AppearanceChoice) => void;
   headerExtra: ReactNode;
@@ -43,7 +41,7 @@ function NumberField({ value, onChange }: { value: number; onChange: (value: num
   );
 }
 
-export function SettingsView({ updater, version, appearance, onAppearance, headerExtra }: Props) {
+export function SettingsView({ appearance, onAppearance, headerExtra }: Props) {
   const { t } = useTranslation();
   const [language, setLanguage] = useState(savedLanguage);
   const [theme, setTheme] = useState<ThemeChoice>(savedTheme);
@@ -243,27 +241,8 @@ export function SettingsView({ updater, version, appearance, onAppearance, heade
                 <p className="setting-footer">{t("settings.hint")}</p>
               </section>
             )}
-
-            <section className="setting-panel" style={tint("green")}>
-              <h2>
-                <RefreshCw size={17} /> {t("settings.updates")}
-              </h2>
-              <div className="setting-group">
-                <div className="setting-row">
-                  <span className="row-text">
-                    <span>{t("settings.version", { version })}</span>
-                    {!updater.enabled && <span className="setting-footer">{t("update.disabled")}</span>}
-                  </span>
-                  <button className="button" disabled={!updater.enabled || updater.checking || updater.installing} onClick={() => updater.check(true)}>
-                    {t(updater.checking ? "update.checking" : "update.check")}
-                  </button>
-                </div>
-                <label className="setting-toggle">
-                  <input type="checkbox" checked={updater.auto} disabled={!updater.enabled} onChange={(e) => updater.setAuto(e.target.checked)} />
-                  <span>{t("settings.autoUpdate")}</span>
-                </label>
-              </div>
-            </section>
+            {/* La colonne la plus courte avec les réglages par défaut ; le panneau n'en change jamais */}
+            <UpdateSettings updater={updater} />
           </div>
         </div>
       </div>

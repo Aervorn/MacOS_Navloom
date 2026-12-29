@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getVersion } from "@tauri-apps/api/app";
 import { useTranslation } from "react-i18next";
-import { Archive, CircleHelp, Copy, ImageOff, Library, Link2Off, Moon, Radio, RefreshCw, Settings, Ship, Sun, Wrench } from "lucide-react";
+import { Archive, CircleHelp, Copy, ImageOff, Library, Link2Off, Moon, Radio, Settings, Ship, Sun, Wrench } from "lucide-react";
 import { AboutDialog } from "./AboutDialog";
 import { GuideView } from "./features/guide/GuideView";
 import { openBackupFolder, setMenuLanguage } from "./api";
@@ -11,9 +11,8 @@ import { BackupsView } from "./features/backups/BackupsView";
 import { FerryView } from "./features/ferry/FerryView";
 import { SettingsView } from "./features/settings/SettingsView";
 import { filterColors, navColors } from "./filterColors";
-import { Keys, Toaster } from "aervorn-ui";
-import { UpdateDialog } from "./UpdateDialog";
-import { useUpdater } from "./useUpdater";
+import { Keys, Toaster, UpdateDialog, UpdateRow } from "aervorn-ui";
+import { updater } from "./updater";
 import { applyAppearance, applyFont, applyTheme, savedAppearance, savedFont, savedTheme, type AppearanceChoice } from "./preferences";
 import { LibraryView, type Counts, type Filter } from "./features/library/LibraryView";
 
@@ -54,7 +53,6 @@ export default function App() {
   const [view, setView] = useState<Filter | "echo" | "ferry" | "backups" | "guide" | "settings">("all");
   const [revision, setRevision] = useState(0);
   const [version, setVersion] = useState("");
-  const updater = useUpdater(version);
   const [aboutOpen, setAboutOpen] = useState(false);
   const closeAbout = useCallback(() => setAboutOpen(false), []);
   /** Le guide s'ouvre directement sur la partie « synchro ». */
@@ -64,15 +62,15 @@ export default function App() {
     setView("guide");
   };
   // Le menu de macOS (À propos, Réglages ⌘,, Rechercher les mises à jour).
-  const checkNow = updater.check;
   useEffect(() => {
     const unlisten = listen<string>("menu", ({ payload }) => {
       if (payload === "about") setAboutOpen(true);
       else if (payload === "settings") setView("settings");
-      else if (payload === "check-updates") checkNow(true);
+      else if (payload === "check-updates") void updater.check("request");
     });
     return () => void unlisten.then((off) => off());
-  }, [checkNow]);
+  }, []);
+  useEffect(() => updater.start(), []);
   useEffect(() => {
     setMenuLanguage(i18n.language).catch(() => {});
   }, [i18n.language]);
@@ -134,25 +132,7 @@ export default function App() {
           <Nav footer icon={CircleHelp} label={t("nav.guide")} selected={view === "guide"} onClick={() => (setSyncHelp(false), setView("guide"))} />
           <Nav footer icon={Archive} label={t("nav.backups")} selected={view === "backups"} onClick={() => setView("backups")} />
           <Nav footer icon={Settings} label={t("nav.settings")} shortcut="⌘," selected={view === "settings"} onClick={() => setView("settings")} />
-          <button
-            className={updater.version ? "nav footer update" : "nav footer"}
-            disabled={!updater.enabled || updater.checking || updater.installing}
-            title={updater.enabled ? t("settings.version", { version }) : t("update.disabled")}
-            onClick={updater.version ? updater.open : () => updater.check()}
-          >
-            {updater.version ? <span className="update-dot" /> : <RefreshCw size={15} strokeWidth={1.75} />}
-            <span className="nav-label">
-              {/* Mêmes textes que Glypho ; « Version » seulement en développement, où les mises à jour sont coupées */}
-              {updater.version
-                ? t("update.row", { version: updater.version })
-                : !updater.enabled
-                  ? t("nav.version")
-                  : updater.upToDate
-                    ? t("update.rowUpToDate")
-                    : t("update.rest")}
-            </span>
-            {!updater.version && <span className="count">{version}</span>}
-          </button>
+          <UpdateRow updater={updater} />
           <button className="app-card" title={t("nav.reveal")} onClick={() => void openBackupFolder().catch(() => undefined)}>
             <span className="monogram">Nv</span>
             <div>
@@ -171,10 +151,10 @@ export default function App() {
         <FerryView onCount={setTabCount} headerExtra={themeButton} />
       </div>
       {view === "echo" && <EchoView headerExtra={themeButton} onWritten={() => setRevision((n) => n + 1)} />}
-      {view === "settings" && <SettingsView updater={updater} version={version} appearance={appearance} onAppearance={chooseAppearance} headerExtra={themeButton} />}
+      {view === "settings" && <SettingsView appearance={appearance} onAppearance={chooseAppearance} headerExtra={themeButton} />}
       {view === "guide" && <GuideView showSync={syncHelp} headerExtra={themeButton} />}
       {view === "backups" && <BackupsView headerExtra={themeButton} onRestored={() => setRevision((n) => n + 1)} />}
-      <UpdateDialog updater={updater} current={version} />
+      <UpdateDialog updater={updater} />
       <Toaster />
       {aboutOpen && <AboutDialog version={version} onClose={closeAbout} />}
     </div>

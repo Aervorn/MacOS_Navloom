@@ -20,7 +20,7 @@ import {
 } from "../../api";
 import { filterColors } from "../../filterColors";
 import { BasketBar } from "./BasketBar";
-import { extraCopies, reasonFor } from "./basket";
+import { extraCopies, reasonFor, setMarkedCount } from "./basket";
 import { IconBar } from "./IconBar";
 import { Inspector } from "./Inspector";
 import { linkReport, reasonText } from "./report";
@@ -141,6 +141,7 @@ export function LibraryView({ filter, onFilter, onCounts, headerExtra, revision,
     () => new Set(rows.filter((r) => marked.has(r.key) && reasonFor(r)).map((r) => r.key)),
     [rows, marked],
   );
+  useEffect(() => setMarkedCount(basket.size), [basket]);
   const counts = useMemo<Counts | null>(
     () =>
       library && {

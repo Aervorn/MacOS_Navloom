@@ -2,7 +2,6 @@
 
 mod fonts;
 mod menu;
-mod updates;
 mod window_frame;
 
 use tauri::Manager;
@@ -393,6 +392,8 @@ pub fn run() {
         .on_menu_event(|app, event| menu::on_event(app, event.id().as_ref()))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
+        // Relance après une mise à jour (voir src/updater.ts)
+        .plugin(tauri_plugin_process::init())
         .setup(|app| {
             // En français en attendant la langue de l'interface (`set_menu_language`)
             menu::install(app.handle(), "fr");
@@ -440,10 +441,7 @@ pub fn run() {
             backup_delete,
             supported_browsers,
             open_repository,
-            menu::set_menu_language,
-            updates::updates_enabled,
-            updates::update_check,
-            updates::update_install
+            menu::set_menu_language
         ])
         .run(tauri::generate_context!())
         .expect("erreur au démarrage de Navloom");

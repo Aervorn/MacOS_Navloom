@@ -1,6 +1,14 @@
 import type { Removal, Why } from "../../api";
 import type { Row } from "./LibraryView";
 
+let marked = 0;
+
+/** Combien de favoris sont marqués : lu avant la relance d'une mise à jour, qui perdrait les marques. */
+export const markedCount = () => marked;
+export const setMarkedCount = (count: number) => {
+  marked = count;
+};
+
 /** Pourquoi ce favori peut être marqué « à supprimer » ; `null` : rien à lui reprocher, ou pas supprimable. */
 export function reasonFor(row: Row): Why | null {
   if (row.source !== "local" || !row.nodeId) return null;

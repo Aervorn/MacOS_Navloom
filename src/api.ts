@@ -1,4 +1,5 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
+import { writing } from "./writes";
 
 export interface Tab {
   id: string | null;
@@ -85,7 +86,7 @@ export const planTransfer = (request: TransferRequest) => invoke<Plan>("ferry_pl
 export function runTransfer(request: TransferRequest, progress: (done: number) => void) {
   const onProgress = new Channel<number>();
   onProgress.onmessage = progress;
-  return invoke<Summary>("ferry_transfer", { request, onProgress });
+  return writing(() => invoke<Summary>("ferry_transfer", { request, onProgress }));
 }
 export const readFavicons = (browserId: string, urls: string[]) =>
   invoke<Record<string, string>>("page_icons", { browserId, urls });
@@ -169,9 +170,9 @@ export interface Backup {
 
 export const readWriteStatus = (profileId: string) => invoke<WriteStatus>("write_status", { profileId });
 export const removeBookmarks = (profileId: string, removals: Removal[]) =>
-  invoke<string>("bookmarks_remove", { profileId, removals });
+  writing(() => invoke<string>("bookmarks_remove", { profileId, removals }));
 export const listBackups = (profileId: string) => invoke<Backup[]>("backups_list", { profileId });
-export const restoreBackup = (profileId: string, backupId: string) => invoke<void>("backup_restore", { profileId, backupId });
+export const restoreBackup = (profileId: string, backupId: string) => writing(() => invoke<void>("backup_restore", { profileId, backupId }));
 export const revealBackup = (profileId: string, backupId: string) => invoke<void>("backup_reveal", { profileId, backupId });
 export interface IconResult {
   url: string;
@@ -188,7 +189,7 @@ export function searchIcons(profileId: string, progress: (p: LinkProgress) => vo
 }
 
 export const cancelIcons = () => invoke<void>("icons_cancel");
-export const writeIcons = (profileId: string) => invoke<number>("icons_write", { profileId });
+export const writeIcons = (profileId: string) => writing(() => invoke<number>("icons_write", { profileId }));
 export interface EchoItem {
   root: string;
   path: string[];
@@ -238,7 +239,7 @@ export interface EchoSummary {
   iconsNote: "noDatabase" | "sourceUnreadable" | "writeFailed" | null;
 }
 export const applyEcho = (sourceId: string, targetId: string, request: EchoRequest) =>
-  invoke<EchoSummary>("echo_apply", { sourceId, targetId, request });
+  writing(() => invoke<EchoSummary>("echo_apply", { sourceId, targetId, request }));
 
 export interface SettingsState {
   settings: { backupDirectory: string; autoPrune: boolean; keepBeforeWrite: number; keepBeforeRestore: number };
@@ -248,19 +249,10 @@ export const readSettings = () => invoke<SettingsState>("settings_get");
 export const setPruning = ({ autoPrune, keepBeforeWrite, keepBeforeRestore }: SettingsState["settings"]) =>
   invoke<SettingsState>("settings_set_pruning", { autoPrune, keepBeforeWrite, keepBeforeRestore });
 export const changeBackupFolder = (useDefault: boolean) => invoke<number>("backup_folder_change", { useDefault });
-export const moveBackups = () => invoke<number>("backup_folder_move");
+export const moveBackups = () => writing(() => invoke<number>("backup_folder_move"));
 export const openBackupFolder = () => invoke<void>("backup_folder_open");
 export const cleanBackups = () => invoke<number>("backups_clean");
 export const deleteBackup = (profileId: string, backupId: string) => invoke<void>("backup_delete", { profileId, backupId });
-
-export const updatesEnabled = () => invoke<boolean>("updates_enabled");
-export interface UpdateInfo {
-  version: string;
-  /** Notes de version, dans les deux langues (sections `<!-- lang:xx -->`). */
-  notes: string;
-}
-export const checkUpdate = () => invoke<UpdateInfo | null>("update_check");
-export const installUpdate = () => invoke<void>("update_install");
 
 export const supportedBrowsers = () => invoke<string[]>("supported_browsers");
 export const openRepository = () => invoke<void>("open_repository");

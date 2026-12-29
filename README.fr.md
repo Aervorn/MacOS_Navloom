@@ -130,7 +130,7 @@ Pour accorder l'Accès complet au disque : **Réglages Système › Confidential
 
 ## 🔒 Confidentialité
 
-Navloom ne collecte rien et n'envoie rien à ton sujet. Pas de compte, pas de statistiques, pas de pistage. Les seules requêtes réseau sont celles de la recherche d'icônes et de la vérification des liens, envoyées directement aux sites de tes propres favoris pour récupérer leurs icônes ou vérifier qu'ils répondent, et la recherche quotidienne de mises à jour, qui télécharge seulement la liste des versions depuis GitHub (désactivable dans les **Réglages**). Navloom ne lit que tes favoris, tes icônes et quelques réglages des navigateurs (noms de profils, état de la synchro).
+Navloom ne collecte rien et n'envoie rien à ton sujet. Pas de compte, pas de statistiques, pas de pistage. Les seules requêtes réseau sont celles de la recherche d'icônes et de la vérification des liens, envoyées directement aux sites de tes propres favoris pour récupérer leurs icônes ou vérifier qu'ils répondent, et la recherche de mises à jour (à chaque lancement, puis toutes les 24 h), qui télécharge seulement les informations de la dernière version depuis GitHub (désactivable dans les **Réglages**). Navloom ne lit que tes favoris, tes icônes et quelques réglages des navigateurs (noms de profils, état de la synchro).
 
 ## 📥 Installation
 
@@ -151,9 +151,16 @@ Navloom ne collecte rien et n'envoie rien à ton sujet. Pas de compte, pas de st
 >
 > Tu peux vérifier que le téléchargement est authentique en comparant son empreinte SHA-256 (`shasum -a 256 Navloom-x.y.z.dmg`) à celle indiquée dans les notes de version.
 
-## 🔄 Mise à jour
+## 🔄 Mises à jour
 
-Navloom cherche une nouvelle version une fois par jour ; quand il y en a une, la ligne « Version » en bas de la barre latérale devient un bouton de mise à jour. Rien n'est installé sans ta confirmation. Tu peux aussi chercher à la main, ou désactiver la recherche quotidienne, dans les **Réglages**. Les mises à jour sont signées, et Navloom refuse tout fichier qui n'a pas été signé par l'auteur.
+Navloom cherche une nouvelle version à chaque lancement, puis toutes les 24 h. Aucune fenêtre ne s'ouvre toute seule : la ligne **Mises à jour**, en bas de la barre latérale, affiche un point et le numéro de la nouvelle version. Clique dessus pour lire les nouveautés, puis sur **Installer et relancer**.
+
+Pour chercher toi-même, clique sur cette ligne, passe par le menu Navloom › **Rechercher les mises à jour…**, ou par **Rechercher maintenant** dans Réglages › Mises à jour, où tu peux aussi couper la recherche automatique.
+
+Navloom ne se relance jamais pendant une écriture dans un navigateur, ni tant que des favoris sont marqués à supprimer : dans ce cas, la ligne devient **Relancer Navloom**, et rien n'est retéléchargé.
+
+> [!NOTE]
+> Rien ne s'installe sans ton accord. Les mises à jour sont signées, et Navloom refuse tout fichier qui n'a pas été signé par l'auteur.
 
 Tu viens de la 0.2.0 ? Accepte la mise à jour proposée par l'app. Tu viens d'une 0.1.x ? Télécharge le nouveau DMG depuis la [page des versions](https://github.com/Aervorn/MacOS_Navloom/releases) et remplace l'app dans ton dossier Applications.
 
