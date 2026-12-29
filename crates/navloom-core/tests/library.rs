@@ -1,7 +1,8 @@
 //! Un faux profil sur disque : favoris, compte Google, icônes et synchro.
 
 use navloom_core::bookmarks::{account_hidden, parse, Source};
-use navloom_core::library::read_directory;
+use navloom_core::browsers::{Browser, KNOWN};
+use navloom_core::library::{blocked_names, read_directory};
 use navloom_core::sync::{detect, SyncStatus};
 use rusqlite::Connection;
 
@@ -60,4 +61,15 @@ fn sync_status() {
     assert_eq!(detect("chrome", br#"{"google":{"services":{"consented_to_sync":true}}}"#), SyncStatus::Enabled);
     assert_eq!(detect("edge", b"x"), SyncStatus::Unknown);
     assert!(!account_hidden(br#"{}"#));
+}
+
+#[test]
+fn only_installed_browsers_ask_for_disk_access() {
+    let known = |id: &str| -> &'static Browser { KNOWN.iter().find(|b| b.id == id).unwrap() };
+    let blocked = [known("chrome"), known("brave")];
+    // Un dossier Chrome est resté, mais seul Opera est installé.
+    assert!(blocked_names(&blocked, Ok(vec![known("opera")])).is_empty());
+    assert_eq!(blocked_names(&blocked, Ok(vec![known("opera"), known("brave")])), ["Brave"]);
+    // Dans le doute, l'avertissement reste.
+    assert_eq!(blocked_names(&blocked, Err("osascript".into())), ["Chrome", "Brave"]);
 }

@@ -174,6 +174,7 @@ Your permissions and backups are kept from one version to the next.
 - **Updates**: the sidebar shows the download progress, and Settings the date of the last check.
 - Navloom doesn't restart during a write, or while bookmarks are still marked for deletion: it tells you, then **Restart Navloom** finishes the update without downloading anything again.
 - The **Backups** screen uses the current names: Missing icons, Duplicates and Dead links.
+- **Full Disk Access** is no longer requested for a browser that isn't installed.
 - Limitation: this version is still installed with the old update window. The new one will be used from the next version on.
 
 ### 0.3.1

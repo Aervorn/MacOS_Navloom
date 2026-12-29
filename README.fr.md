@@ -174,6 +174,7 @@ Tes autorisations et tes sauvegardes sont conservées d'une version à l'autre.
 - **Mises à jour** : la barre latérale montre la progression du téléchargement, et les Réglages la date de la dernière recherche.
 - Navloom ne se relance pas pendant une écriture, ni s'il reste des favoris marqués à supprimer : il te prévient, puis **Relancer Navloom** termine la mise à jour sans rien retélécharger.
 - L'écran **Sauvegardes** utilise les noms actuels : Sans icône, Doublons et Liens morts.
+- L'**Accès complet au disque** n'est plus demandé pour un navigateur qui n'est pas installé.
 - Limite : cette version s'installe encore avec l'ancienne fenêtre de mise à jour. La nouvelle servira à partir de la suivante.
 
 ### 0.3.1

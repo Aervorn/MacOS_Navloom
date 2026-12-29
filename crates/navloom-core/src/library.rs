@@ -31,7 +31,7 @@ pub struct ProfileRef {
 #[derive(Debug, Serialize)]
 pub struct Sources {
     pub profiles: Vec<ProfileRef>,
-    /// Navigateurs dont macOS interdit le dossier (Accès complet au disque manquant).
+    /// Navigateurs installés dont macOS interdit le dossier (Accès complet au disque manquant).
     pub blocked: Vec<&'static str>,
 }
 
@@ -62,13 +62,25 @@ fn data_folder(browser: &Browser) -> Option<PathBuf> {
     Some(PathBuf::from(std::env::var_os("HOME")?).join("Library/Application Support").join(browser.support_folder))
 }
 
+/// Un dossier peut rester après la suppression du navigateur, ou être créé par une autre app :
+/// seuls les navigateurs installés demandent l'accès. Liste des installés inconnue : on garde tout.
+pub fn blocked_names(blocked: &[&Browser], installed: Result<Vec<&'static Browser>, String>) -> Vec<&'static str> {
+    let installed = installed.ok();
+    blocked
+        .iter()
+        .filter(|b| installed.as_ref().is_none_or(|list| list.iter().any(|i| i.id == b.id)))
+        .map(|b| b.name)
+        .collect()
+}
+
 /// Profils qui ont des favoris, et navigateurs bloqués par macOS.
 pub fn sources() -> Sources {
     let mut result = Sources { profiles: Vec::new(), blocked: Vec::new() };
+    let mut blocked: Vec<&Browser> = Vec::new();
     for browser in KNOWN {
         let Some(root) = data_folder(browser) else { continue };
         if fs::read_dir(&root).is_err_and(|e| e.kind() == ErrorKind::PermissionDenied) {
-            result.blocked.push(browser.name);
+            blocked.push(browser);
             continue;
         }
         for profile in profiles::all(browser) {
@@ -84,6 +96,9 @@ pub fn sources() -> Sources {
                 profile_name: profile.name,
             });
         }
+    }
+    if !blocked.is_empty() {
+        result.blocked = blocked_names(&blocked, tabs::installed_browsers());
     }
     result
 }
