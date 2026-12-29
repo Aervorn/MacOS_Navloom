@@ -130,7 +130,7 @@ Pour accorder l'Accès complet au disque : **Réglages Système › Confidential
 
 ## 🔒 Confidentialité
 
-Navloom ne collecte rien et n'envoie rien à ton sujet. Pas de compte, pas de statistiques, pas de pistage. Les seules requêtes réseau sont celles de la recherche d'icônes et de la vérification des liens, envoyées directement aux sites de tes propres favoris pour récupérer leurs icônes ou vérifier qu'ils répondent, et la recherche de mises à jour (à chaque lancement, puis toutes les 24 h), qui télécharge seulement les informations de la dernière version depuis GitHub (désactivable dans les **Réglages**). Navloom ne lit que tes favoris, tes icônes et quelques réglages des navigateurs (noms de profils, état de la synchro).
+Navloom ne collecte rien et n'envoie rien à ton sujet. Pas de compte, pas de statistiques, pas de pistage. Les seules requêtes réseau sont celles de la recherche d'icônes et de la vérification des liens, envoyées directement aux sites de tes propres favoris pour récupérer leurs icônes ou vérifier qu'ils répondent (GitHub est aussi contacté pendant cette vérification, pour savoir si ta connexion marche), et la recherche de mises à jour (à chaque lancement, puis toutes les 24 h), qui télécharge seulement les informations de la dernière version depuis GitHub (désactivable dans les **Réglages**). Navloom ne lit que tes favoris, tes icônes et quelques réglages des navigateurs (noms de profils, état de la synchro).
 
 ## 📥 Installation
 
@@ -167,6 +167,14 @@ Tu viens de la 0.2.0 ? Accepte la mise à jour proposée par l'app. Tu viens d'u
 Tes autorisations et tes sauvegardes sont conservées d'une version à l'autre.
 
 ## 📝 Historique des versions
+
+### 0.3.2
+- **Liens morts** : sans connexion à Internet, ou si elle se coupe pendant la vérification, Navloom te le dit au lieu de classer tous les liens « Morts ».
+- Un appareil de ton réseau introuvable (`nas.local`, par exemple) est maintenant classé « À vérifier », et non plus « Morts ».
+- **Mises à jour** : la barre latérale montre la progression du téléchargement, et les Réglages la date de la dernière recherche.
+- Navloom ne se relance pas pendant une écriture, ni s'il reste des favoris marqués à supprimer : il te prévient, puis **Relancer Navloom** termine la mise à jour sans rien retélécharger.
+- L'écran **Sauvegardes** utilise les noms actuels : Sans icône, Doublons et Liens morts.
+- Limite : cette version s'installe encore avec l'ancienne fenêtre de mise à jour. La nouvelle servira à partir de la suivante.
 
 ### 0.3.1
 - Le « panier » disparaît : on **marque** maintenant les favoris « à supprimer », puis on les supprime en une fois.

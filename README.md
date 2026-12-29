@@ -130,7 +130,7 @@ To grant Full Disk Access: **System Settings › Privacy & Security › Full Dis
 
 ## 🔒 Privacy
 
-Navloom collects nothing and sends nothing about you. There is no account, no analytics and no tracking. The only network requests are those of the icon search and the dead link check, sent directly to the websites of your own bookmarks to fetch their icons or check that they respond, and the update check (each time Navloom opens, then every 24 hours), which only downloads the details of the latest version from GitHub (it can be turned off in **Settings**). Navloom only reads your bookmarks, your icons and a few browser settings (profile names, sync status).
+Navloom collects nothing and sends nothing about you. There is no account, no analytics and no tracking. The only network requests are those of the icon search and the dead link check, sent directly to the websites of your own bookmarks to fetch their icons or check that they respond (GitHub is also contacted during that check, to tell whether your connection works), and the update check (each time Navloom opens, then every 24 hours), which only downloads the details of the latest version from GitHub (it can be turned off in **Settings**). Navloom only reads your bookmarks, your icons and a few browser settings (profile names, sync status).
 
 ## 📥 Installation
 
@@ -167,6 +167,14 @@ Coming from 0.2.0? Accept the update offered by the app. Coming from 0.1.x? Down
 Your permissions and backups are kept from one version to the next.
 
 ## 📝 Changelog
+
+### 0.3.2
+- **Dead links**: without an Internet connection, or if it drops during the check, Navloom tells you instead of sorting every link as “Dead”.
+- A device on your network that can't be found (`nas.local`, for example) is now sorted as “To check”, no longer as “Dead”.
+- **Updates**: the sidebar shows the download progress, and Settings the date of the last check.
+- Navloom doesn't restart during a write, or while bookmarks are still marked for deletion: it tells you, then **Restart Navloom** finishes the update without downloading anything again.
+- The **Backups** screen uses the current names: Missing icons, Duplicates and Dead links.
+- Limitation: this version is still installed with the old update window. The new one will be used from the next version on.
 
 ### 0.3.1
 - The “basket” is gone: you now **mark** bookmarks for deletion, then delete them in one go.

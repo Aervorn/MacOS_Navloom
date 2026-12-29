@@ -363,7 +363,7 @@
     "title": "À propos de Navloom",
     "pitch": "Des outils pour garder en forme les favoris et les onglets de tes navigateurs.",
     "localTitle": "Tes données restent sur ton Mac",
-    "localText": "Pas de compte, pas de télémétrie. Navloom ne contacte que les sites de tes favoris (icônes, vérification des liens) et GitHub (mises à jour).",
+    "localText": "Pas de compte, pas de télémétrie. Navloom ne contacte que les sites de tes favoris (icônes, vérification des liens) et GitHub (mises à jour, test de la connexion).",
     "credits": "Créé par Aervorn, avec l'aide de Claude.",
     "stack": "Fait avec Tauri, Rust et React · Mises à jour : plugin updater de Tauri",
     "source": "Code source sur GitHub"

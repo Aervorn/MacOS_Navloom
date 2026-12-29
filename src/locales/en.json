@@ -363,7 +363,7 @@
     "title": "About Navloom",
     "pitch": "Tools to keep the bookmarks and tabs of your browsers in shape.",
     "localTitle": "Your data stays on your Mac",
-    "localText": "No account, no telemetry. Navloom only contacts the websites of your bookmarks (icons, link check) and GitHub (updates).",
+    "localText": "No account, no telemetry. Navloom only contacts the websites of your bookmarks (icons, link check) and GitHub (updates, connection test).",
     "credits": "Created by Aervorn, with Claude’s help.",
     "stack": "Made with Tauri, Rust and React · Updates: Tauri’s updater plugin",
     "source": "Source code on GitHub"
