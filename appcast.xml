@@ -4,26 +4,26 @@
     <title>Navloom</title>
     <link>https://github.com/Aervorn/MacOS_Navloom</link>
     <item>
-      <title>Navloom 0.3.1</title>
-      <pubDate>Mon, 28 Dec 2026 20:45:24 +0000</pubDate>
-      <sparkle:version>6</sparkle:version>
-      <sparkle:shortVersionString>0.3.1</sparkle:shortVersionString>
+      <title>Navloom 0.3.2</title>
+      <pubDate>Tue, 29 Dec 2026 20:40:44 +0000</pubDate>
+      <sparkle:version>7</sparkle:version>
+      <sparkle:shortVersionString>0.3.2</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.6</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li>The “basket” is gone: you now <b>mark</b> bookmarks for deletion, then delete them in one go.</li>
-<li>New update window, the same as in my other apps: offered version, installed version and what's new. The result of a check appears as a brief message.</li>
-<li>Error messages are translated and clearer. In Ferry, a window that doesn't open is no longer reported as a reading problem.</li>
-<li><b>Keep one of each</b> takes into account the copies you already marked, and a link that responds again is no longer marked for deletion.</li>
-<li>Local network: devices with a short name (<code>http://nas:5000</code>) or an IPv6 address are recognized, for icons and for links.</li>
-<li><b>Stop</b> interrupts a check right away, even between the two passes.</li>
-<li>“Bookmark sync is on” opens the explanation directly, Esc always closes windows, and several small display glitches are fixed.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li>Le « panier » disparaît : on <b>marque</b> maintenant les favoris « à supprimer », puis on les supprime en une fois.</li>
-<li>Nouvelle fenêtre de mise à jour, la même que dans mes autres applis : version proposée, version installée et nouveautés. Le résultat d'une recherche s'affiche en message bref.</li>
-<li>Les messages d'erreur sont traduits et plus clairs. Dans Ferry, une fenêtre qui ne s'ouvre pas n'est plus annoncée comme un problème de lecture.</li>
-<li><b>Garder 1 exemplaire de chaque</b> tient compte des copies que tu as déjà marquées, et un lien qui répond à nouveau n'est plus marqué à supprimer.</li>
-<li>Réseau local : les appareils désignés par un nom court (<code>http://nas:5000</code>) ou une adresse IPv6 sont reconnus, pour les icônes comme pour les liens.</li>
-<li><b>Arrêter</b> interrompt tout de suite une vérification, même entre les deux passages.</li>
-<li>« Synchro des favoris active » ouvre directement l'explication, Échap ferme toujours les fenêtres, et plusieurs petits défauts d'affichage sont corrigés.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Navloom/releases/download/v0.3.1/Navloom-0.3.1.dmg" type="application/octet-stream" sparkle:edSignature="tkfSKYedlmAS5jbdfwaRMyrLz36QLmd8TN0tyCGPoqWYP1VoBTGY2NAsMyOjP5XtMJqhI8CvW8JCIFKST2a3Cg==" length="17671214" />
+      <description><![CDATA[<ul><li><b>Dead links</b>: without an Internet connection, or if it drops during the check, Navloom tells you instead of sorting every link as “Dead”.</li>
+<li>A device on your network that can't be found (<code>nas.local</code>, for example) is now sorted as “To check”, no longer as “Dead”.</li>
+<li><b>Updates</b>: the sidebar shows the download progress, and Settings the date of the last check.</li>
+<li>Navloom doesn't restart during a write, or while bookmarks are still marked for deletion: it tells you, then <b>Restart Navloom</b> finishes the update without downloading anything again.</li>
+<li>The <b>Backups</b> screen uses the current names: Missing icons, Duplicates and Dead links.</li>
+<li><b>Full Disk Access</b> is no longer requested for a browser that isn't installed.</li>
+<li>Limitation: this version is still installed with the old update window. The new one will be used from the next version on.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li><b>Liens morts</b> : sans connexion à Internet, ou si elle se coupe pendant la vérification, Navloom te le dit au lieu de classer tous les liens « Morts ».</li>
+<li>Un appareil de ton réseau introuvable (<code>nas.local</code>, par exemple) est maintenant classé « À vérifier », et non plus « Morts ».</li>
+<li><b>Mises à jour</b> : la barre latérale montre la progression du téléchargement, et les Réglages la date de la dernière recherche.</li>
+<li>Navloom ne se relance pas pendant une écriture, ni s'il reste des favoris marqués à supprimer : il te prévient, puis <b>Relancer Navloom</b> termine la mise à jour sans rien retélécharger.</li>
+<li>L'écran <b>Sauvegardes</b> utilise les noms actuels : Sans icône, Doublons et Liens morts.</li>
+<li>L'<b>Accès complet au disque</b> n'est plus demandé pour un navigateur qui n'est pas installé.</li>
+<li>Limite : cette version s'installe encore avec l'ancienne fenêtre de mise à jour. La nouvelle servira à partir de la suivante.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Navloom/releases/download/v0.3.2/Navloom-0.3.2.dmg" type="application/octet-stream" sparkle:edSignature="btDjhPFiHF9yjnkLB25iwXjMiH95skF/q5fFODhg0HN33pMd0koSdoH0tKHFy3ocN4BzSsSjXDanMQro8pkGAw==" length="17700863" />
     </item>
   </channel>
 </rss>
